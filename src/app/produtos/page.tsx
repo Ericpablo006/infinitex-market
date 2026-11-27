@@ -25,7 +25,7 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
   const href = (p: number) => `/produtos?${new URLSearchParams({ ...(sp.q ? { q: sp.q } : {}), ...(sp.categoria ? { categoria: sp.categoria } : {}), pagina: String(p) })}`;
   return (
     <div className="grid gap-8 md:grid-cols-[220px_1fr]">
-      <aside aria-label="Filtros">
+      <aside aria-label="Filtros" className="min-w-0">
         <h2 className="mb-2 font-semibold">Categorias</h2>
         {/* celular: chips em linha com rolagem horizontal; desktop: lista vertical */}
         <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 text-sm md:mx-0 md:block md:space-y-1 md:overflow-visible md:px-0 md:pb-0">
@@ -36,7 +36,7 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
           })}
         </ul>
       </aside>
-      <section>
+      <section className="min-w-0">
         <h1 className="mb-1 text-2xl font-bold">{sp.q ? `Resultados para “${sp.q}”` : 'Produtos'}</h1>
         {aiNote && <div className="mb-2"><Alert kind="info">{aiNote}</Alert></div>}
         {ai && <p className="mb-2 rounded-lg bg-verde-50 p-2 text-sm">✨ Busca inteligente interpretou como: <strong>{[ai.q && `“${ai.q}”`, ai.category && `categoria ${ai.category}`, ai.state && `estado ${ai.state}`, ai.maxPriceCents && `até R$ ${(ai.maxPriceCents / 100).toLocaleString('pt-BR')}`].filter(Boolean).join(' · ') || 'sem filtros'}</strong>. <Link className="underline" href={`/produtos?q=${encodeURIComponent(sp.q ?? '')}`}>Usar busca comum</Link></p>}

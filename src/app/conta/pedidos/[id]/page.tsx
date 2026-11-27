@@ -25,7 +25,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const { data: o } = await supabase.from('orders').select('*, seller_orders(id, status, subtotal_cents, shipping_cents, discount_cents, total_cents, delivery_method, estimated_days, organizations(trade_name), shipments(carrier, tracking_code, status, proof_path), order_items(product_name, variant_name, quantity, unit_price_cents, total_cents)), payments(id, method, status, amount_cents, is_sandbox, provider, provider_payment_id, expires_at, created_at, invoice_url, pix_payload, pix_expires_at)').eq('id', id).maybeSingle();
+  const { data: o } = await supabase.from('orders').select('*, seller_orders(id, status, subtotal_cents, shipping_cents, discount_cents, total_cents, delivery_method, estimated_days, seller_name, shipments(carrier, tracking_code, status, proof_path), order_items(product_name, variant_name, quantity, unit_price_cents, total_cents)), payments(id, method, status, amount_cents, is_sandbox, provider, provider_payment_id, expires_at, created_at, invoice_url, pix_payload, pix_expires_at)').eq('id', id).maybeSingle();
   if (!o) notFound();
   const pays = [...(o.payments as any[])].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
   const live = pays.find((p) => p.status === 'pending');
@@ -58,7 +58,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
           <form action={cancelarPedidoAction}><input type="hidden" name="orderId" value={o.id} /><ConfirmButton message="Cancelar este pedido e liberar o estoque?">Cancelar pedido</ConfirmButton></form></section>)}
 
       {(o.seller_orders as any[]).map((so) => (
-        <section key={so.id} className="card text-sm"><div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">{so.organizations?.trade_name}</h2><span className="font-medium">{SS[so.status]}</span></div>
+        <section key={so.id} className="card text-sm"><div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">{so.seller_name}</h2><span className="font-medium">{SS[so.status]}</span></div>
           <ul className="my-2 list-disc pl-5">{so.order_items.map((it: any, i: number) => <li key={i}>{it.quantity} × {it.product_name} — {formatBRL(it.total_cents)}</li>)}</ul>
           <p className="text-marinho/70">Frete {formatBRL(so.shipping_cents)}{so.estimated_days != null ? ` · prazo estimado ${so.estimated_days} dia(s)` : ''}{so.discount_cents > 0 ? ` · desconto ${formatBRL(so.discount_cents)}` : ''} · Total {formatBRL(so.total_cents)}</p>
           {so.shipments?.tracking_code && <p>Rastreio: {so.shipments.carrier} <strong>{so.shipments.tracking_code}</strong>{trackUrl(so.shipments.carrier, so.shipments.tracking_code) && <> · <a className="text-verde-500 underline" href={trackUrl(so.shipments.carrier, so.shipments.tracking_code)!} target="_blank" rel="noopener noreferrer">acompanhar</a></>}</p>}

@@ -30,8 +30,8 @@ export async function Header() {
             <>
               <Link href="/carrinho" className="relative px-1" aria-label={`Carrinho${cartCount ? `: ${cartCount} itens` : ''}`}>🛒{cartCount > 0 && <span className="absolute -right-1 -top-2 rounded-full bg-marinho px-1.5 text-[10px] text-white">{cartCount}</span>}</Link>
               <Link href="/conta/notificacoes" className="relative px-1" aria-label={`Notificações${unread ? `: ${unread} não lidas` : ''}`}>🔔{unread > 0 && <span className="absolute -right-1 -top-2 rounded-full bg-verde px-1.5 text-[10px] text-white">{unread > 99 ? '99+' : unread}</span>}</Link>
-              <Link href="/conta" className="btn-outline">Minha conta</Link>
-              <form action="/auth/signout" method="post"><button className="btn-outline" type="submit">Sair</button></form>
+              <Link href="/conta" className="btn-outline whitespace-nowrap px-3"><span className="sm:hidden">Conta</span><span className="hidden sm:inline">Minha conta</span></Link>
+              <form action="/auth/signout" method="post"><button className="btn-outline px-3" type="submit">Sair</button></form>
             </>
           ) : (
             <>

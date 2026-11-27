@@ -8,3 +8,6 @@ out
 next-env.d.ts
 coverage
 .vercel
+
+# modo demonstração local (banco, arquivos e contas fictícias)
+.demo

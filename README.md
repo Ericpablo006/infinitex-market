@@ -20,6 +20,9 @@ public/brand        Logotipo, símbolo, ícones — manual em docs/IDENTIDADE-VI
 docs/               Segurança, integrações, identidade visual
 ```
 
+## Modo de demonstração (ver o sistema funcionando em 1 comando)
+`npm run demo` sobe PostgreSQL + mini-Supabase + app com dados fictícios e 10 contas de todos os perfis. Detalhes, contas e limites em `docs/DEMO.md`.
+
 ## Instalação local
 ```bash
 npm install
@@ -53,6 +56,7 @@ Sem variáveis do Supabase o site abre (modo informativo), mas login/catálogo f
 ```bash
 npm test          # unitários (validadores, máscaras, RBAC, schemas, rate limit)
 npm run typecheck
+npm run test:demo # jornada completa no navegador contra o modo demo (com `npm run demo` rodando)
 npm run test:e2e  # navegador (Chromium) contra o build: exige `npm run build` e Playwright
 npm run test:db   # (inclui políticas de Storage simuladas) sobe PostgreSQL temporário, aplica as migrations e roda os testes de banco
 ```

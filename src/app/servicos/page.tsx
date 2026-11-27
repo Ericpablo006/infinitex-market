@@ -11,7 +11,7 @@ export default async function Servicos({ searchParams }: { searchParams: Promise
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     cats = (await supabase.from('categories').select('id,name,slug').eq('is_service', true).eq('active', true).order('sort_order')).data ?? [];
-    let q = supabase.from('service_listings').select('id,title,slug,description,price_cents,price_unit,city,state,organizations(trade_name),categories(slug,name)').eq('status', 'active').eq('approval', 'approved').is('deleted_at', null).order('created_at', { ascending: false }).limit(60);
+    let q = supabase.from('service_listings').select('id,title,slug,description,price_cents,price_unit,city,state,provider_name,categories(slug,name)').eq('status', 'active').eq('approval', 'approved').is('deleted_at', null).order('created_at', { ascending: false }).limit(60);
     if (sp.q) q = q.ilike('title', `%${sp.q.replace(/[%,()*]/g, ' ').slice(0, 100)}%`);
     if (sp.uf && /^[A-Za-z]{2}$/.test(sp.uf)) q = q.eq('state', sp.uf.toUpperCase());
     if (sp.categoria) { const c = cats.find((x) => x.slug === sp.categoria); if (c) q = q.eq('category_id', c.id); }
@@ -24,6 +24,6 @@ export default async function Servicos({ searchParams }: { searchParams: Promise
         <input name="uf" defaultValue={sp.uf} maxLength={2} placeholder="UF" aria-label="UF" className="input w-20" /><button className="btn-primary">Filtrar</button></form>
       {items.length === 0 ? <div className="card text-sm">Nenhum serviço encontrado.</div> : <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{items.map((s) => (
         <li key={s.id}><Link href={`/servicos/${s.slug}`} className="card block h-full hover:border-verde-500"><p className="text-xs text-marinho/60">{s.categories?.name}</p><h2 className="font-semibold">{s.title}</h2>
-          <p className="mt-1 font-bold text-verde">{s.price_cents != null ? `${formatBRL(s.price_cents)}${s.price_unit ? ' / ' + s.price_unit : ''}` : 'Sob orçamento'}</p><p className="mt-1 text-xs text-marinho/60">{s.organizations?.trade_name}{s.city ? ` · ${s.city}/${s.state}` : ''}</p></Link></li>))}</ul>}
+          <p className="mt-1 font-bold text-verde">{s.price_cents != null ? `${formatBRL(s.price_cents)}${s.price_unit ? ' / ' + s.price_unit : ''}` : 'Sob orçamento'}</p><p className="mt-1 text-xs text-marinho/60">{s.provider_name}{s.city ? ` · ${s.city}/${s.state}` : ''}</p></Link></li>))}</ul>}
     </div>);
 }

@@ -15,7 +15,7 @@ const PSTATUS: Record<string, string> = { sent: 'Em aberto', accepted: 'Aceita',
 export async function QuoteThread({ quoteId, side, back, extra }: { quoteId: string; side: 'buyer' | 'seller'; back: string; extra?: React.ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const { data: q } = await supabase.from('quotes').select('*, quote_items(description, quantity, unit), products(name, slug, stores(slug)), service_listings(title, slug), organizations!quotes_seller_org_id_fkey(trade_name)').eq('id', quoteId).maybeSingle();
+  const { data: q } = await supabase.from('quotes').select('*, quote_items(description, quantity, unit), products(name, slug, stores(slug)), service_listings(title, slug), seller_name').eq('id', quoteId).maybeSingle();
   if (!q) return null;
   const [{ data: proposals }, { data: conv }] = await Promise.all([
     supabase.from('quote_proposals').select('*').eq('quote_id', quoteId).order('version', { ascending: false }),
@@ -36,7 +36,7 @@ export async function QuoteThread({ quoteId, side, back, extra }: { quoteId: str
     <div className="space-y-5">
       <header><p className="text-sm text-marinho/60">Orçamento nº {q.number} · {formatDateTime(q.created_at)}</p>
         <h1 className="text-2xl font-bold">{target}</h1>
-        <p className="text-sm">{side === 'buyer' ? <>Vendedor: <strong>{q.organizations?.trade_name}</strong></> : <>Comprador: <strong>{q.buyer_name}</strong></>} · Status: <strong>{statusLabel(q.status)}</strong></p></header>
+        <p className="text-sm">{side === 'buyer' ? <>Vendedor: <strong>{q.seller_name}</strong></> : <>Comprador: <strong>{q.buyer_name}</strong></>} · Status: <strong>{statusLabel(q.status)}</strong></p></header>
       {extra}
       <section className="card text-sm"><h2 className="mb-2 font-semibold">Solicitação</h2><p className="whitespace-pre-line">{q.description}</p>
         <ul className="mt-2 list-disc pl-5">{(q.quote_items ?? []).map((i: any, k: number) => <li key={k}>{i.quantity} {i.unit} — {i.description}</li>)}</ul>

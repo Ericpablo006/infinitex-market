@@ -7,6 +7,9 @@
   html { font-family: 'Inter Variable', Inter, system-ui, sans-serif; }
   body { @apply bg-fundo text-marinho antialiased; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-verde-500; }
+  /* tabelas: respiro entre colunas e alinhamento ao topo em todo o sistema */
+  table th, table td { padding-right: 1rem; vertical-align: top; }
+  table th:last-child, table td:last-child { padding-right: 0; }
 }
 @layer components {
   .btn { @apply inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 disabled:cursor-not-allowed; }

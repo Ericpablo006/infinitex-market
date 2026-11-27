@@ -2,13 +2,15 @@
 
 | Camada | Comando | O que cobre | Estado |
 |---|---|---|---|
-| Unitários | `npm test` | CPF/CNPJ/máscaras/BRL, RBAC (UI), schemas, rate limit, pagamentos (assinatura, replay, valor, idempotência), IA (redação, injeção, validação de saída), CSV | 85 testes |
-| Banco (PostgreSQL 16 real) | `npm run test:db` | RLS e isolamento entre empresas, estoque, checkout multi-vendedor, cupom, pagamentos/webhook idempotentes, razão imutável, repasses, reembolso, orçamentos, convites, Storage, assinaturas, disputas, relatórios por plano, IA | 263 asserções |
+| Unitários | `npm test` | CPF/CNPJ/máscaras/BRL, RBAC (UI), schemas, rate limit, pagamentos (assinatura, replay, valor, idempotência), IA (redação, injeção, validação de saída), CSV | 96 testes |
+| Banco (PostgreSQL 16 real) | `npm run test:db` | RLS e isolamento entre empresas, estoque, checkout multi-vendedor, cupom, pagamentos/webhook idempotentes, razão imutável, repasses, reembolso, orçamentos, convites, Storage, assinaturas, disputas, relatórios por plano, IA | 267 asserções |
 | Navegador (Chromium) | `npm run build && npm run test:e2e` | Responsividade (celular/tablet/desktop), acessibilidade básica, hidratação sob CSP, cabeçalhos, proteção de rotas, APIs, máscaras e Server Actions | 190 verificações |
 | Dependências | `npm audit` | Vulnerabilidades conhecidas | 0 |
 
+| Jornada (modo demo) | `npm run demo` + `npm run test:demo` | App + PostgreSQL real + RLS, via mini-Supabase: login por perfil, painéis, compra com pagamento simulado, upload, aprovações, isolamento entre usuários, celular | 58 verificações |
+
 ## O que NÃO foi testado (leia antes de ir a produção)
-O ambiente de desenvolvimento não tinha um projeto Supabase real, então **nunca rodamos o app completo ligado ao Supabase** (GoTrue/PostgREST/Storage). As regras do banco foram validadas em PostgreSQL real com um shim de `auth.*` e Storage, e o app foi validado sem backend. O elo entre as duas partes (cliente Supabase, e-mails de confirmação, cookies de sessão, upload real) precisa de validação manual:
+O ambiente de desenvolvimento não tinha um projeto Supabase real, então **nunca rodamos o app ligado ao Supabase de verdade** (GoTrue/PostgREST/Storage). O modo demo cobre a integração app↔banco por um mini-Supabase próprio (isso já revelou e corrigiu bugs reais), mas ele é uma reimplementação parcial. As regras do banco foram validadas em PostgreSQL real com um shim de `auth.*` e Storage, e o app foi validado sem backend. O elo entre as duas partes (cliente Supabase, e-mails de confirmação, cookies de sessão, upload real) precisa de validação manual:
 
 ### Checklist de homologação (com projeto Supabase de staging)
 1. Aplicar as 13 migrations em ordem; conferir que os buckets `product-media`, `org-documents`, `quote-files`, `delivery-proofs` existem.

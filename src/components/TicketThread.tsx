@@ -10,14 +10,14 @@ const SIDE: Record<string, string> = { buyer: 'Comprador', seller: 'Vendedor', s
 
 export async function TicketThread({ id, staff = false }: { id: string; staff?: boolean }) {
   const supabase = await createClient();
-  const { data: t } = await supabase.from('support_tickets').select('*, organizations(trade_name)').eq('id', id).maybeSingle();
+  const { data: t } = await supabase.from('support_tickets').select('*').eq('id', id).maybeSingle();
   if (!t) return null;
   const { data: msgs } = await supabase.from('ticket_messages').select('*').eq('ticket_id', id).order('created_at');
   const closed = ['resolved', 'closed'].includes(t.status);
   return (
     <div className="space-y-4">
       <header><p className="text-sm text-marinho/60">Chamado #{t.number} · {KIND[t.kind]} · {formatDateTime(t.created_at)}</p><h1 className="text-2xl font-bold">{t.subject}</h1>
-        <p className="text-sm">Status: <strong>{TSTATUS[t.status]}</strong>{t.organizations?.trade_name ? ` · Vendedor: ${t.organizations.trade_name}` : ''}</p></header>
+        <p className="text-sm">Status: <strong>{TSTATUS[t.status]}</strong>{t.seller_name ? ` · Vendedor: ${t.seller_name}` : ''}</p></header>
       <section className="card text-sm"><p className="whitespace-pre-line">{t.description}</p>{t.resolution && <p className="mt-3 rounded-lg bg-verde-50 p-3"><strong>Resolução:</strong> {t.resolution}</p>}</section>
       <section className="card"><h2 className="mb-2 font-semibold">Conversa</h2>
         <ul className="mb-3 space-y-2 text-sm">{(msgs ?? []).length === 0 && <li className="text-marinho/60">Sem mensagens.</li>}{(msgs ?? []).map((m) => <li key={m.id} className="rounded-lg bg-fundo px-3 py-2"><p className="text-xs text-marinho/60">{SIDE[m.sender_side]} · {formatDateTime(m.created_at)}</p><p className="whitespace-pre-line">{m.body}</p></li>)}</ul>

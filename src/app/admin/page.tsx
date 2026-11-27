@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { formatBRL } from '@/lib/br';
 import { requireAdmin } from '@/lib/admin';
 import { Alert } from '@/components/ui';
+import { BarChart } from '@/components/BarChart';
 
 type D = Record<string, any>;
 export default async function Painel() {
@@ -23,9 +24,7 @@ export default async function Painel() {
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">{cards.map(([l, v]) => <li key={l} className="card"><p className="text-xs text-marinho/60">{l}</p><p className="text-xl font-extrabold text-verde">{v}</p></li>)}</ul>
       <section className="card"><h2 className="mb-3 font-semibold">Pedidos por dia (últimos 30 dias)</h2>
         {days.length === 0 ? <p className="text-sm text-marinho/60">Sem pedidos no período.</p> : (
-          <figure><svg viewBox={`0 0 ${days.length * 24 + 10} 120`} role="img" aria-label="Gráfico de barras: pedidos por dia" className="h-40 w-full">
-            {days.map((x, i) => { const h = (x.orders / max) * 90; return <g key={x.d}><rect x={i * 24 + 5} y={100 - h} width="18" height={h} rx="3" fill="#347B56"><title>{`${x.d}: ${x.orders} pedido(s), ${formatBRL(x.gmv)} pagos`}</title></rect></g>; })}
-            <line x1="0" y1="100" x2={days.length * 24 + 10} y2="100" stroke="#B9C2C5" /></svg>
-            <figcaption className="text-xs text-marinho/60">Altura = número de pedidos (máx. {max}). Passe o mouse para ver valores pagos.</figcaption></figure>)}</section>
-      <section className="card text-sm"><h2 className="mb-2 font-semibold">Assinaturas por plano</h2>{plans.length === 0 ? 'Nenhuma.' : <ul>{plans.map(([p, n]) => <li key={p}>{p}: <strong>{n}</strong></li>)}</ul>}</section></div>);
+          <figure><BarChart label="Gráfico de barras: pedidos por dia" data={days.map((x) => ({ label: x.d.slice(8, 10) + '/' + x.d.slice(5, 7), value: x.orders, title: `${x.d}: ${x.orders} pedido(s), ${formatBRL(x.gmv)} pagos` }))} formatMax={(n) => `máx. ${n} pedido(s)/dia`} />
+            <figcaption className="text-xs text-marinho/60">Cada barra é um dia com pedidos. Passe o mouse (ou foque) para ver os valores pagos.</figcaption></figure>)}</section>
+      <section className="card text-sm"><h2 className="mb-2 font-semibold">Assinaturas por plano</h2>{plans.length === 0 ? 'Nenhuma.' : <ul>{plans.map(([p, n]) => <li key={p}>{({ basico: 'Básico', profissional: 'Profissional', enterprise: 'Enterprise' } as Record<string, string>)[p] ?? p}: <strong>{n}</strong></li>)}</ul>}</section></div>);
 }

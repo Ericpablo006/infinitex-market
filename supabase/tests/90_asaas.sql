@@ -66,3 +66,20 @@ end $$;
 select t.as_user('root');
 do $$ begin perform public.set_platform_setting('payments.seller_wallet_provider', 'null'::jsonb); end $$;
 select t.as_admin();
+
+-- ===== Nome do vendedor visível a quem não lê a tabela organizations =====
+select t.as_user(null);
+do $$ begin
+  perform t.assert((select count(*) from public.service_listings where provider_name is not null) >= 1, 'serviço público traz o nome do prestador sem ler organizations');
+  perform t.throws($q$select cnpj from public.organizations$q$, 'visitante continua sem acesso a organizations');
+end $$;
+select t.as_user('carol');
+do $$ begin
+  perform t.assert((select count(*) from public.seller_orders where seller_name is not null) >= 1, 'comprador vê o nome do vendedor no subpedido');
+  perform t.assert((select count(*) from public.organizations) = 0, 'comprador não lê dados privados de organizations');
+end $$;
+select t.as_user('alice');
+do $$ begin update public.organizations set trade_name = 'Alfa Agro Máquinas' where id = t.id('org_a'); end $$;
+select t.as_user('carol');
+do $$ begin perform t.assert(exists (select 1 from public.seller_orders where seller_name = 'Alfa Agro Máquinas'), 'renomear a empresa propaga o nome aos subpedidos'); end $$;
+select t.as_admin();

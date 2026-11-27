@@ -7,13 +7,14 @@ const AUTH_ONLY_GUEST = ['/login', '/cadastro', '/recuperar-senha'];
 /** Content-Security-Policy com nonce por requisição (o Next aplica o nonce aos próprios scripts). */
 function buildCsp(nonce: string) {
   const dev = process.env.NODE_ENV !== 'production';
+  let sbOrigin = ''; try { sbOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : ''; } catch { /* URL inválida: ignora */ }
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data: https://*.supabase.co",
+    `img-src 'self' blob: data: https://*.supabase.co ${sbOrigin}`.trim(),
     "font-src 'self' data:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co ${sbOrigin}`.trim(),
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
     ...(dev ? [] : ['upgrade-insecure-requests']),
   ].join('; ');
