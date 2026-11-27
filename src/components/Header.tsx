@@ -3,11 +3,12 @@ import { isSupabaseConfigured } from '@/lib/env';
 import { createClient } from '@/lib/supabase/server';
 
 export async function Header() {
-  let email: string | null = null; let unread = 0;
+  let email: string | null = null; let unread = 0; let cartCount = 0;
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     const { data } = await supabase.auth.getUser();
     email = data.user?.email ?? null;
+    if (data.user) cartCount = ((await supabase.from('carts').select('cart_items(quantity)').eq('status', 'open').maybeSingle()).data?.cart_items as { quantity: number }[] | undefined)?.length ?? 0;
     if (data.user) unread = (await supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null)).count ?? 0;
   }
   return (
@@ -26,6 +27,7 @@ export async function Header() {
           <Link href="/servicos" className="hidden hover:text-verde-500 sm:inline">Serviços</Link>
           {email ? (
             <>
+              <Link href="/carrinho" className="relative px-1" aria-label={`Carrinho${cartCount ? `: ${cartCount} itens` : ''}`}>🛒{cartCount > 0 && <span className="absolute -right-1 -top-2 rounded-full bg-marinho px-1.5 text-[10px] text-white">{cartCount}</span>}</Link>
               <Link href="/conta/notificacoes" className="relative px-1" aria-label={`Notificações${unread ? `: ${unread} não lidas` : ''}`}>🔔{unread > 0 && <span className="absolute -right-1 -top-2 rounded-full bg-verde px-1.5 text-[10px] text-white">{unread > 99 ? '99+' : unread}</span>}</Link>
               <Link href="/conta" className="btn-outline">Minha conta</Link>
               <form action="/auth/signout" method="post"><button className="btn-outline" type="submit">Sair</button></form>
