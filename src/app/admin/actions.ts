@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { dbMessage } from '@/lib/seller';
 import { parseBRLToCents } from '@/lib/br';
 import { requireAdmin } from '@/lib/admin';
+import { getProvider } from '@/lib/payments';
 import type { FormState } from '../auth/actions';
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
@@ -45,7 +46,17 @@ export async function categoriaToggleAction(fd: FormData) {
 }
 export async function reembolsoAction(fd: FormData) {
   await requireAdmin('financeiro');
-  const { error } = await (await createClient()).rpc('staff_refund', { p_payment: str(fd, 'id'), p_reason: str(fd, 'reason') });
+  const supabase = await createClient(); const id = str(fd, 'id'); const reason = str(fd, 'reason');
+  if (reason.length < 5) back('/admin/financeiro', 'Informe o motivo do reembolso.');
+  // 1) devolve o dinheiro no provedor (quando houver); 2) só então ajusta o razão/pedido. O webhook PAYMENT_REFUNDED é idempotente com este passo.
+  const { data: pay } = await supabase.from('payments').select('provider, provider_payment_id, amount_cents, status').eq('id', id).maybeSingle();
+  if (!pay || pay.status !== 'paid') back('/admin/financeiro', 'Pagamento não está pago.');
+  const provider = getProvider();
+  if (provider.refund && pay!.provider === provider.name && pay!.provider_payment_id) {
+    try { await provider.refund(pay!.provider_payment_id, pay!.amount_cents, reason); }
+    catch (e) { back('/admin/financeiro', `O provedor recusou o reembolso: ${(e as Error).message}`); }
+  }
+  const { error } = await supabase.rpc('staff_refund', { p_payment: id, p_reason: reason });
   revalidatePath('/admin/financeiro'); back('/admin/financeiro', error ? dbMessage(error, 'Reembolso não permitido.') : undefined);
 }
 export async function repasseAction(fd: FormData) {

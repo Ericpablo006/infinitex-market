@@ -2,8 +2,8 @@
 
 | Camada | Comando | O que cobre | Estado |
 |---|---|---|---|
-| Unitários | `npm test` | CPF/CNPJ/máscaras/BRL, RBAC (UI), schemas, rate limit, pagamentos (assinatura, replay, valor, idempotência), IA (redação, injeção, validação de saída), CSV | 68 testes |
-| Banco (PostgreSQL 16 real) | `npm run test:db` | RLS e isolamento entre empresas, estoque, checkout multi-vendedor, cupom, pagamentos/webhook idempotentes, razão imutável, repasses, reembolso, orçamentos, convites, Storage, assinaturas, disputas, relatórios por plano, IA | 246 asserções |
+| Unitários | `npm test` | CPF/CNPJ/máscaras/BRL, RBAC (UI), schemas, rate limit, pagamentos (assinatura, replay, valor, idempotência), IA (redação, injeção, validação de saída), CSV | 85 testes |
+| Banco (PostgreSQL 16 real) | `npm run test:db` | RLS e isolamento entre empresas, estoque, checkout multi-vendedor, cupom, pagamentos/webhook idempotentes, razão imutável, repasses, reembolso, orçamentos, convites, Storage, assinaturas, disputas, relatórios por plano, IA | 263 asserções |
 | Navegador (Chromium) | `npm run build && npm run test:e2e` | Responsividade (celular/tablet/desktop), acessibilidade básica, hidratação sob CSP, cabeçalhos, proteção de rotas, APIs, máscaras e Server Actions | 190 verificações |
 | Dependências | `npm audit` | Vulnerabilidades conhecidas | 0 |
 
@@ -24,5 +24,8 @@ O ambiente de desenvolvimento não tinha um projeto Supabase real, então **nunc
 11. Relatórios CSV; consentimento de IA e funções de IA (com chave de teste).
 12. Segurança: confirmar HTTPS/HSTS, CSP sem violações no console em produção, RLS ligado (`select tablename from pg_tables where schemaname='public' and not rowsecurity` deve retornar vazio).
 
+### Asaas sandbox (obrigatório antes de produção)
+Siga `docs/ASAAS.md`: `scripts/asaas-sandbox-check.mjs`, subconta de vendedor aprovada, Pix e cartão de teste de ponta a ponta, webhook recebido, reembolso e expiração (cobrança removida no Asaas).
+
 ### Antes de cobrar de verdade
-Provedor de pagamento real (adaptador + homologação), revisão jurídica de Termos/Privacidade/DPA de IA, SMTP próprio, backups (PITR), monitoramento e teste de carga.
+Homologação em produção do Asaas, revisão jurídica de Termos/Privacidade/DPA de IA, SMTP próprio, backups (PITR), monitoramento e teste de carga.

@@ -25,7 +25,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const { data: o } = await supabase.from('orders').select('*, seller_orders(id, status, subtotal_cents, shipping_cents, discount_cents, total_cents, delivery_method, estimated_days, organizations(trade_name), shipments(carrier, tracking_code, status, proof_path), order_items(product_name, variant_name, quantity, unit_price_cents, total_cents)), payments(id, method, status, amount_cents, is_sandbox, provider_payment_id, expires_at, created_at)').eq('id', id).maybeSingle();
+  const { data: o } = await supabase.from('orders').select('*, seller_orders(id, status, subtotal_cents, shipping_cents, discount_cents, total_cents, delivery_method, estimated_days, organizations(trade_name), shipments(carrier, tracking_code, status, proof_path), order_items(product_name, variant_name, quantity, unit_price_cents, total_cents)), payments(id, method, status, amount_cents, is_sandbox, provider, provider_payment_id, expires_at, created_at, invoice_url, pix_payload, pix_expires_at)').eq('id', id).maybeSingle();
   if (!o) notFound();
   const pays = [...(o.payments as any[])].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
   const live = pays.find((p) => p.status === 'pending');
@@ -43,14 +43,15 @@ export default async function Pedido({ params, searchParams }: { params: Promise
 
       {open && (
         <section className="card space-y-3"><h2 className="font-semibold">Pagamento — {formatBRL(o.total_cents)}</h2>
-          {provider.sandbox && <Alert kind="info"><strong>AMBIENTE DE TESTES.</strong> Nenhum valor real é cobrado. O provedor de pagamento real ainda não foi homologado.</Alert>}
+          {provider.sandbox && <Alert kind="info"><strong>AMBIENTE DE TESTES.</strong> Nenhum valor real é cobrado.{provider.simulator ? ' Provedor local de simulação.' : ' Asaas Sandbox: o pagamento é simulado no painel do Asaas.'}</Alert>}
           {!live ? (
             <form action={criarCobrancaAction} className="flex flex-wrap items-end gap-3"><input type="hidden" name="orderId" value={o.id} />
               <div><label htmlFor="method" className="label">Forma de pagamento</label><select id="method" name="method" className="input"><option value="pix">Pix</option><option value="credit_card">Cartão de crédito</option></select></div><button className="btn-primary">Gerar cobrança</button></form>
           ) : (
             <div className="space-y-2 text-sm"><p>Cobrança <strong>{live.method === 'pix' ? 'Pix' : 'Cartão'}</strong> criada. Aguardando confirmação do provedor — esta página não confirma o pagamento por conta própria.</p>
-              {live.method === 'pix' && <p className="break-all rounded-lg bg-fundo p-3 font-mono text-xs">{live.is_sandbox ? `SANDBOX-NAO-PAGAVEL-${live.provider_payment_id}` : '—'}</p>}
-              {live.is_sandbox && provider.sandbox && (
+              {live.method === 'pix' && live.pix_payload && <div><p className="mb-1 text-xs text-marinho/60">Pix copia e cola{live.pix_expires_at ? ` (válido até ${formatDateTime(live.pix_expires_at)})` : ''}:</p><p className="break-all rounded-lg bg-fundo p-3 font-mono text-xs">{live.pix_payload}</p></div>}
+              {live.method === 'credit_card' && live.invoice_url && <p><a className="btn-primary" href={live.invoice_url} target="_blank" rel="noopener noreferrer">Pagar com cartão (ambiente seguro do provedor)</a><span className="mt-1 block text-xs text-marinho/60">Os dados do cartão são digitados na página do provedor; o INFINITEX MARKET nunca os recebe.</span></p>}
+              {provider.simulator && live.provider === 'sandbox' && (
                 <form action={simularPagamentoAction} className="flex flex-wrap gap-2"><input type="hidden" name="orderId" value={o.id} /><input type="hidden" name="paymentId" value={live.id} />
                   <button name="outcome" value="paid" className="btn-outline">Simular pagamento aprovado (teste)</button><button name="outcome" value="failed" className="btn-outline">Simular falha (teste)</button></form>)}
               <form action={criarCobrancaAction} className="flex items-end gap-2"><input type="hidden" name="orderId" value={o.id} /><label className="sr-only" htmlFor="m2">Trocar forma</label><select id="m2" name="method" className="input max-w-[200px]"><option value="pix">Pix</option><option value="credit_card">Cartão de crédito</option></select><button className="btn-outline text-xs">Trocar forma de pagamento</button></form></div>)}

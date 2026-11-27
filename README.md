@@ -92,7 +92,8 @@ Detalhes: `docs/SEGURANCA.md`. Integrações: `docs/INTEGRACOES.md`.
 | 4 | Carrinho (adicionar/atualizar/remover, cupom, subtotal, frete das opções do vendedor, total), checkout multi-vendedor com reserva de estoque de 30 min, pedido + subpedidos | ✅ regras no banco com 168 asserções (prévia = checkout centavo a centavo) |
 | 4 | Camada de abstração de provedor (`src/lib/payments`), provedor **sandbox**, webhook com assinatura HMAC, anti-replay, idempotência, validação de valor, conciliação por eventos | ✅ 50 testes unitários; ⚠️ **nenhum provedor real integrado nem homologado** |
 | 4 | Pagamento: Pix e cartão (sandbox), troca de forma, cancelamento, expiração automática, reembolso integral (função SQL), tela do pedido, pedidos do vendedor com status e rastreio | ✅ telas compilando; ⚠️ não exercitadas contra Supabase real |
-| 4 | Provedor real (Pagar.me/Asaas/Mercado Pago/Stripe), split/onboarding de vendedores, cartão tokenizado, Pix real, conciliação com extrato do provedor | ❌ depende de escolha, contrato e credenciais |
+| 4 | **Asaas**: Pix e cartão (Fatura hospedada, sem dados de cartão), split por vendedor, subcontas/onboarding, webhook autenticado com reconsulta, cancelamento e reembolso no provedor, chargeback, repasse via `PAYMENT_SPLIT_DONE` | ✅ implementado; 85 testes com API simulada; ⚠️ **não exercitado contra o Asaas real** — ver `docs/ASAAS.md` |
+| 4 | Conciliação com extrato do Asaas, Conta Escrow (retenção por disputa), reembolso parcial, boleto, parcelamento | ❌ pendente |
 | 5 | Logística: transportadoras, rastreio (link por transportadora), status, comprovante de entrega (arquivo privado), confirmação de recebimento pelo comprador | ✅ banco testado; ⚠️ cotação automática de frete por API NÃO integrada (frete = opções do vendedor) |
 | 5 | Financeiro do vendedor: saldo (razão), extrato, repasses, comissões. Financeiro admin: pagamentos, reembolso integral, repasses (registrar/falha/reagendar), regras de comissão versionadas, conciliação de webhooks | ✅ banco testado com trilha de auditoria; ⚠️ transferência automática e devolução no provedor dependem do provedor real; reembolso parcial pendente |
 | 5 | Disputas/devoluções/reembolsos: chamados com conversa, vínculo ao pedido, repasse RETIDO enquanto houver disputa aberta | ✅ |
@@ -107,6 +108,8 @@ Detalhes: `docs/SEGURANCA.md`. Integrações: `docs/INTEGRACOES.md`.
 | — | Provedor de pagamento real, SMTP, revisão jurídica, teste de carga | ❌ fora do escopo técnico atual — ver pendências |
 
 ## Pagamentos
+**Provedor escolhido: Asaas** (`PAYMENTS_PROVIDER=asaas`). Configuração, fluxo, limitações e checklist de homologação em `docs/ASAAS.md`; verificação manual com `node scripts/asaas-sandbox-check.mjs`.
+
 **Modo de testes (sandbox):** com `PAYMENTS_PROVIDER=sandbox` e `PAYMENTS_WEBHOOK_SECRET` definido, a tela do pedido oferece “Simular pagamento”, que envia um webhook assinado pelo MESMO caminho de produção (`/api/webhooks/payments`). O Pix gerado é marcado como não pagável. Trocar para um provedor real exige implementar `PaymentProvider` (ver `docs/INTEGRACOES.md`).
 
 Nenhum provedor foi integrado nem homologado. O banco já exige que a cobrança bata com o total do pedido e que a confirmação só ocorra via `service_role` (webhook validado). Enquanto não houver credenciais e homologação, o checkout deve operar apenas em modo `sandbox` (`PAYMENTS_PROVIDER=sandbox`).

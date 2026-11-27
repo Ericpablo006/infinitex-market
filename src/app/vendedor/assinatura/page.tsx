@@ -27,7 +27,7 @@ async function cancelar(fd: FormData) {
 async function simularFatura(fd: FormData) {
   'use server';
   const org = String(fd.get('orgId'));
-  if (!getProvider().sandbox) redirect(`/vendedor/assinatura?org=${org}&erro=${enc('Disponível apenas em ambiente de testes.')}`);
+  if (!getProvider().simulator) redirect(`/vendedor/assinatura?org=${org}&erro=${enc('Disponível apenas no simulador local de testes.')}`);
   const supabase = await createClient();
   const { data: inv } = await supabase.from('subscription_invoices').select('id').eq('id', String(fd.get('invoiceId'))).eq('organization_id', org).in('status', ['pending', 'overdue']).maybeSingle();   // RLS + dono
   if (!inv) redirect(`/vendedor/assinatura?org=${org}&erro=${enc('Fatura não encontrada.')}`);
@@ -46,14 +46,14 @@ export default async function Assinatura({ searchParams }: { searchParams: Promi
     supabase.from('products').select('id', { count: 'exact', head: true }).eq('organization_id', ctx.org.id).eq('status', 'active').is('deleted_at', null),
   ]);
   const open = (invoices ?? []).find((i) => i.status === 'pending' || i.status === 'overdue');
-  const sandbox = getProvider().sandbox; const hid = <input type="hidden" name="orgId" value={ctx.org.id} />;
+  const sandbox = getProvider().simulator; const hid = <input type="hidden" name="orgId" value={ctx.org.id} />;
   return (
     <div className="space-y-5"><h1 className="text-2xl font-bold">Assinatura</h1>{sp.erro && <Alert>{sp.erro}</Alert>}
       {sub && <section className="card text-sm"><p>Plano atual: <strong>{(plans ?? []).find((p) => p.code === sub.plan_code)?.name ?? sub.plan_code}</strong> · {formatBRL(sub.price_cents_snapshot)}/mês (preço contratado) · limite {sub.max_active_listings_snapshot} anúncios ({count ?? 0} produtos ativos)</p>
         <p className="mt-1">{sub.price_cents_snapshot > 0 ? `Vigente até ${formatDate(sub.current_period_end)}` : 'Sem vencimento'}{sub.status === 'past_due' && <strong className="text-red-700"> · INADIMPLENTE: regularize para evitar o rebaixamento ao plano Básico</strong>}{sub.cancel_at_period_end && ' · rebaixamento para o Básico agendado para o fim do período'}</p>
         {sub.price_cents_snapshot > 0 && <form action={cancelar} className="mt-2">{hid}<input type="hidden" name="cancel" value={String(!sub.cancel_at_period_end)} />{sub.cancel_at_period_end ? <button className="btn-outline text-xs">Manter assinatura</button> : <ConfirmButton message="Cancelar a renovação? Você volta ao plano Básico no fim do período e anúncios acima do limite serão pausados.">Cancelar renovação</ConfirmButton>}</form>}</section>}
       {open && <section className="card space-y-2 text-sm"><h2 className="font-semibold">Fatura em aberto</h2><p>{formatBRL(open.amount_cents)} · plano {open.plan_code} · vencimento {formatDate(open.due_at)} · {open.status === 'overdue' ? 'VENCIDA' : 'pendente'}</p>
-        {sandbox ? <><Alert kind="info"><strong>AMBIENTE DE TESTES.</strong> Cobrança real de assinaturas depende do provedor de pagamentos (ainda não homologado).</Alert><form action={simularFatura}>{hid}<input type="hidden" name="invoiceId" value={open.id} /><button className="btn-outline">Simular pagamento da fatura (teste)</button></form></> : <p>Pague pelo link enviado pelo provedor.</p>}</section>}
+        {sandbox ? <><Alert kind="info"><strong>AMBIENTE DE TESTES.</strong> Cobrança real de assinaturas depende do provedor de pagamentos (ainda não homologado).</Alert><form action={simularFatura}>{hid}<input type="hidden" name="invoiceId" value={open.id} /><button className="btn-outline">Simular pagamento da fatura (teste)</button></form></> : <p>A cobrança de assinaturas pelo provedor real ainda não está integrada: a fatura é quitada pela equipe financeira da INFINITEX RURAL (contato com o suporte).</p>}</section>}
       <ul className="grid gap-4 md:grid-cols-3">{(plans ?? []).map((p) => (
         <li key={p.code} className={`card space-y-2 text-sm ${sub?.plan_code === p.code ? 'border-verde' : ''}`}><h2 className="text-lg font-bold">{p.name}</h2><p className="text-2xl font-extrabold text-verde">{p.price_cents === 0 ? 'Grátis' : `${formatBRL(p.price_cents)}/mês`}</p>
           <ul className="list-disc pl-5"><li>Até {p.max_active_listings} anúncios ativos</li>{Object.keys(p.features ?? {}).filter((k) => k !== 'company_page' && k !== 'quote_requests').map((k) => <li key={k}>{({ reports: 'Relatórios', visibility_boost: 'Maior visibilidade', sales_management: 'Gestão comercial', team: 'Equipe', priority_support: 'Suporte prioritário', advanced: 'Recursos avançados' } as Record<string, string>)[k] ?? k}</li>)}</ul>
