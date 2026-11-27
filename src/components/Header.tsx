@@ -18,7 +18,7 @@ export async function Header() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-horizontal.svg" alt="INFINITEX MARKET" width={170} height={30} />
         </Link>
-        <form action="/produtos" className="ml-4 hidden flex-1 md:block" role="search">
+        <form action="/produtos" className="ml-4 hidden flex-1 md:block" role="search" aria-label="Buscar produtos">
           <label htmlFor="q" className="sr-only">Buscar produtos</label>
           <input id="q" name="q" type="search" placeholder="Buscar máquinas, insumos, sementes…" className="input" />
           {process.env.ANTHROPIC_API_KEY && <label className="mt-1 flex items-center gap-1 text-xs text-marinho/70"><input type="checkbox" name="ia" value="1" /> Busca inteligente (IA)</label>}
@@ -39,6 +39,17 @@ export async function Header() {
               <Link href="/cadastro" className="btn-primary">Cadastrar</Link>
             </>
           )}
+        </nav>
+      </div>
+      <div className="border-t border-prata/40 md:hidden">
+        <form action="/produtos" role="search" aria-label="Buscar produtos" className="mx-auto max-w-6xl px-4 pt-2">
+          <label htmlFor="q-m" className="sr-only">Buscar produtos</label>
+          <input id="q-m" name="q" type="search" placeholder="Buscar máquinas, insumos, sementes…" className="input py-2" />
+        </form>
+        <nav aria-label="Seções" className="mx-auto flex max-w-6xl gap-5 overflow-x-auto px-4 py-2 text-sm font-medium">
+          <Link href="/produtos" className="whitespace-nowrap py-1 hover:text-verde-500">Produtos</Link>
+          <Link href="/servicos" className="whitespace-nowrap py-1 hover:text-verde-500">Serviços</Link>
+          <Link href="/ajuda" className="whitespace-nowrap py-1 hover:text-verde-500">Ajuda</Link>
         </nav>
       </div>
     </header>

@@ -27,11 +27,13 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
     <div className="grid gap-8 md:grid-cols-[220px_1fr]">
       <aside aria-label="Filtros">
         <h2 className="mb-2 font-semibold">Categorias</h2>
-        <ul className="space-y-1 text-sm">
-          <li><Link href="/produtos" className={!sp.categoria ? 'font-bold text-verde' : 'hover:text-verde-500'}>Todas</Link></li>
-          {cats.filter((c) => !c.is_service).map((c) => (
-            <li key={c.id}><Link href={`/produtos?categoria=${c.slug}`} className={sp.categoria === c.slug ? 'font-bold text-verde' : 'hover:text-verde-500'}>{c.name}</Link></li>
-          ))}
+        {/* celular: chips em linha com rolagem horizontal; desktop: lista vertical */}
+        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 text-sm md:mx-0 md:block md:space-y-1 md:overflow-visible md:px-0 md:pb-0">
+          {[{ id: 'all', name: 'Todas', slug: '' }, ...cats.filter((c) => !c.is_service)].map((c) => {
+            const on = (sp.categoria ?? '') === c.slug;
+            return <li key={c.id} className="shrink-0"><Link href={c.slug ? `/produtos?categoria=${c.slug}` : '/produtos'} aria-current={on ? 'page' : undefined}
+              className={`block rounded-full border px-3 py-1.5 md:rounded-none md:border-0 md:p-0 ${on ? 'border-verde bg-verde font-semibold text-white md:bg-transparent md:font-bold md:text-verde' : 'border-prata bg-white hover:border-verde-500 md:bg-transparent md:hover:text-verde-500'}`}>{c.name}</Link></li>;
+          })}
         </ul>
       </aside>
       <section>

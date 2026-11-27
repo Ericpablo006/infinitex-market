@@ -13,7 +13,9 @@ export default async function Home() {
   return (
     <div className="space-y-12">
       {!isSupabaseConfigured() && <Alert kind="info">Backend em configuração: defina as variáveis do Supabase para carregar o catálogo (veja o README).</Alert>}
-      <section className="rounded-xl bg-verde px-6 py-12 text-white sm:px-12">
+      <section className="relative overflow-hidden rounded-xl bg-verde px-6 py-12 text-white sm:px-12">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/symbol.svg" alt="" aria-hidden className="pointer-events-none absolute -right-10 top-1/2 hidden h-80 w-80 -translate-y-1/2 opacity-10 lg:block" />
         <p className="text-sm font-semibold uppercase tracking-widest text-prata">Marketplace nacional do agronegócio</p>
         <h1 className="mt-3 max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">Agro conectado. Negócios inteligentes.</h1>
         <p className="mt-4 max-w-xl text-prata">Máquinas, insumos, sementes, serviços técnicos e logística de empresas de todo o Brasil — com orçamento direto ou compra online.</p>
@@ -22,6 +24,15 @@ export default async function Home() {
           <input id="home-q" name="q" type="search" placeholder="O que você precisa?" className="input" />
           <button className="btn bg-marinho text-white hover:bg-marinho/90" type="submit">Buscar</button>
         </form>
+      </section>
+
+      <section aria-labelledby="como" className="-mt-4">
+        <h2 id="como" className="sr-only">Como funciona</h2>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {[['Peça orçamento', 'Descreva a necessidade, receba propostas de vários vendedores, compare e negocie pelo chat.'], ['Compre online', 'Carrinho com vários vendedores, frete e retirada informados por cada loja, pagamento seguro.'], ['Contrate serviços', 'Consultoria, assistência técnica, análise de solo, topografia, transporte e mais.']].map(([t, d]) => (
+            <li key={t} className="card"><p className="font-semibold text-verde">{t}</p><p className="mt-1 text-sm text-marinho/70">{d}</p></li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="cats">

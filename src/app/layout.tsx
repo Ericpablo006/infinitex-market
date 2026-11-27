@@ -21,10 +21,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await headers();
   return (
     <html lang="pt-BR">
-      <body>
+      <body className="flex min-h-screen flex-col">
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">Ir para o conteúdo</a>
         <Header />
-        <main id="conteudo" className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        <main id="conteudo" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <Footer />
       </body>
     </html>
