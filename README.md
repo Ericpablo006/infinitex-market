@@ -5,7 +5,7 @@ Marketplace nacional do agronegócio — produto da **INFINITEX RURAL** (INFINIT
 
 Stack: Next.js 15 · React 19 · TypeScript · Tailwind 3 · Supabase (PostgreSQL, Auth, Storage) · Vercel.
 
-> **Estado do projeto: Etapas 1 a 4 implementadas (pagamentos SOMENTE em modo de testes) (a validar contra um projeto Supabase real).** Veja [Status](#status-por-etapa). Nada aqui é declarado pronto sem teste; as pendências estão listadas abertamente.
+> **Estado do projeto: Etapas 1 a 5 implementadas (pagamentos SOMENTE em modo de testes) (a validar contra um projeto Supabase real).** Veja [Status](#status-por-etapa). Nada aqui é declarado pronto sem teste; as pendências estão listadas abertamente.
 
 ## Estrutura
 ```
@@ -41,7 +41,7 @@ Sem variáveis do Supabase o site abre (modo informativo), mas login/catálogo f
    ```
 7. Agende a liberação de reservas expiradas (Database → Cron / pg_cron), a cada minuto:
    `select public.release_expired_reservations();`
-8. Manutenção (libera reservas expiradas e expira orçamentos): na Vercel, `vercel.json` já agenda `/api/jobs/maintenance` a cada 5 min — defina `CRON_SECRET`. Fora da Vercel, agende `select public.release_expired_reservations(); select public.expire_quotes();`.
+8. Manutenção (libera reservas expiradas e expira orçamentos): na Vercel, `vercel.json` já agenda `/api/jobs/maintenance` a cada 5 min (reservas, orçamentos e assinaturas) — defina `CRON_SECRET`. Fora da Vercel, agende `select public.release_expired_reservations(); select public.expire_quotes(); select public.process_subscriptions();` (este último ao menos de hora em hora).
 9. Habilite backups (PITR em planos pagos) — veja `docs/SEGURANCA.md`.
 
 ## Publicação na Vercel
@@ -92,7 +92,12 @@ Detalhes: `docs/SEGURANCA.md`. Integrações: `docs/INTEGRACOES.md`.
 | 4 | Camada de abstração de provedor (`src/lib/payments`), provedor **sandbox**, webhook com assinatura HMAC, anti-replay, idempotência, validação de valor, conciliação por eventos | ✅ 50 testes unitários; ⚠️ **nenhum provedor real integrado nem homologado** |
 | 4 | Pagamento: Pix e cartão (sandbox), troca de forma, cancelamento, expiração automática, reembolso integral (função SQL), tela do pedido, pedidos do vendedor com status e rastreio | ✅ telas compilando; ⚠️ não exercitadas contra Supabase real |
 | 4 | Provedor real (Pagar.me/Asaas/Mercado Pago/Stripe), split/onboarding de vendedores, cartão tokenizado, Pix real, conciliação com extrato do provedor | ❌ depende de escolha, contrato e credenciais |
-| 5 | Logística, financeiro, assinaturas, painel administrativo | ❌ pendente (tabelas/regras base prontas) |
+| 5 | Logística: transportadoras, rastreio (link por transportadora), status, comprovante de entrega (arquivo privado), confirmação de recebimento pelo comprador | ✅ banco testado; ⚠️ cotação automática de frete por API NÃO integrada (frete = opções do vendedor) |
+| 5 | Financeiro do vendedor: saldo (razão), extrato, repasses, comissões. Financeiro admin: pagamentos, reembolso integral, repasses (registrar/falha/reagendar), regras de comissão versionadas, conciliação de webhooks | ✅ banco testado com trilha de auditoria; ⚠️ transferência automática e devolução no provedor dependem do provedor real; reembolso parcial pendente |
+| 5 | Disputas/devoluções/reembolsos: chamados com conversa, vínculo ao pedido, repasse RETIDO enquanto houver disputa aberta | ✅ |
+| 5 | Assinaturas: planos configuráveis, contratação, faturas, renovação 5 dias antes, inadimplência com carência de 7 dias, rebaixamento ao Básico com pausa de anúncios excedentes, preço contratado preservado | ✅ lógica testada; ⚠️ cobrança real de fatura/recorrência depende do provedor (hoje: simulação sandbox) |
+| 5 | Painel administrativo: indicadores e gráfico, empresas (ativar/suspender/recusar), usuários e papéis (só SUPERADMIN concede), anúncios (destacar/pausar), categorias/subcategorias, pedidos, orçamentos, planos, cupons, avaliações (moderação), suporte, LGPD, auditoria (acessos, logins falhos, ações financeiras/administrativas), configurações | ✅ telas compilando; permissões validadas no banco |
+| 5 | Aplicação do RBAC em cada tela admin por papel (diretor: leitura; financeiro: financeiro; suporte: chamados/avaliações/LGPD) | ✅ servidor + banco; ⚠️ não exercitado com sessões reais |
 | 6 | INFINITEX AGRO AI, relatórios, testes E2E/responsividade | ❌ pendente (`ai_interactions` pronta) |
 
 ## Pagamentos

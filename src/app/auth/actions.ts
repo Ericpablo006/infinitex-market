@@ -6,6 +6,8 @@ import { isSupabaseConfigured, siteUrl } from '@/lib/env';
 import { cadastroSchema, loginSchema, recuperarSchema, redefinirSchema } from '@/lib/schemas';
 import { onlyDigits } from '@/lib/br';
 import { rateLimit } from '@/lib/ratelimit';
+import { createHash } from 'node:crypto';
+import { logSecurityEvent } from '@/lib/admin';
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string>; ok?: string };
 const TERMS_VERSION = '2026-01';
@@ -24,9 +26,12 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   const parsed = loginSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const rl = rateLimit(`login:${await clientIp()}:${parsed.data.email}`, 5, 60_000);
-  if (!rl.ok) return { error: `Muitas tentativas. Aguarde ${Math.ceil(rl.retryAfterMs / 1000)}s e tente novamente.` };
+  if (!rl.ok) { await logSecurityEvent('login_rate_limited', {}, await clientIp()); return { error: `Muitas tentativas. Aguarde ${Math.ceil(rl.retryAfterMs / 1000)}s e tente novamente.` }; }
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const ip = await clientIp();
+  const emailHash = createHash('sha256').update(parsed.data.email).digest('hex').slice(0, 16);   // não grava o e-mail em claro
+  if (error) await logSecurityEvent('login_failed', { email_hash: emailHash }, ip); else await logSecurityEvent('login_success', { email_hash: emailHash }, ip);
   if (error) return { error: error.message.toLowerCase().includes('confirm') ? 'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.' : 'E-mail ou senha incorretos.' };
   redirect(safeNext(fd.get('next')));
 }

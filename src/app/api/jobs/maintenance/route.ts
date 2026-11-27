@@ -13,6 +13,6 @@ export async function GET(req: NextRequest) {
   const ok = !!secret && got.length === want.length && timingSafeEqual(Buffer.from(got), Buffer.from(want));
   if (!ok) return NextResponse.json({ ok: false }, { status: 401 });
   const db = createAdminClient();
-  const [a, b] = await Promise.all([db.rpc('release_expired_reservations'), db.rpc('expire_quotes')]);
-  return NextResponse.json({ ok: !a.error && !b.error, reservationsReleased: a.data ?? 0, quotesExpired: b.data ?? 0, errors: [a.error?.message, b.error?.message].filter(Boolean) });
+  const [a, b, c] = await Promise.all([db.rpc('release_expired_reservations'), db.rpc('expire_quotes'), db.rpc('process_subscriptions')]);
+  return NextResponse.json({ ok: !a.error && !b.error && !c.error, reservationsReleased: a.data ?? 0, quotesExpired: b.data ?? 0, subscriptions: c.data ?? null, errors: [a.error?.message, b.error?.message, c.error?.message].filter(Boolean) });
 }
