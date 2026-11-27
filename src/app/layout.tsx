@@ -1,0 +1,28 @@
+import type { Metadata, Viewport } from 'next';
+import './globals.css';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { siteUrl } from '@/lib/env';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  title: { default: 'INFINITEX MARKET — Marketplace Nacional do Agronegócio', template: '%s | INFINITEX MARKET' },
+  description: 'Agro conectado. Negócios inteligentes. Compre, venda e solicite orçamentos de máquinas, insumos e serviços do agronegócio em todo o Brasil.',
+  openGraph: { type: 'website', locale: 'pt_BR', siteName: 'INFINITEX MARKET', title: 'INFINITEX MARKET', description: 'Marketplace nacional do agronegócio — INFINITEX RURAL.' },
+  icons: { icon: '/icon.svg' },
+  manifest: '/manifest.webmanifest',
+};
+export const viewport: Viewport = { themeColor: '#174D38', width: 'device-width', initialScale: 1 };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR">
+      <body>
+        <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">Ir para o conteúdo</a>
+        <Header />
+        <main id="conteudo" className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,90 @@
+# INFINITEX MARKET
+
+Marketplace nacional do agronegócio — produto da **INFINITEX RURAL** (INFINITEX GROUP).
+*Agro conectado. Negócios inteligentes.*
+
+Stack: Next.js 15 · React 19 · TypeScript · Tailwind 3 · Supabase (PostgreSQL, Auth, Storage) · Vercel.
+
+> **Estado do projeto: Etapa 1 concluída + parte da Etapa 2.** Veja [Status](#status-por-etapa). Nada aqui é declarado pronto sem teste; as pendências estão listadas abertamente.
+
+## Estrutura
+```
+src/app/            Páginas (App Router): início, produtos, login, cadastro, recuperação, conta, termos, privacidade, ajuda
+src/components/     UI reutilizável e formulários
+src/lib/            br.ts (CPF/CNPJ/CEP/telefone/BRL), rbac.ts, schemas.ts (zod), ratelimit.ts, supabase/{client,server,admin}.ts
+src/middleware.ts   Renova sessão (getUser valida o JWT) e protege rotas
+supabase/migrations 8 migrations SQL (schema, RLS, regras transacionais)
+supabase/tests      Testes de banco em PostgreSQL real (isolamento, estoque, checkout, pagamentos, razão)
+tests/              Testes unitários (Vitest)
+public/brand        Logotipo, símbolo, ícones — manual em docs/IDENTIDADE-VISUAL.md
+docs/               Segurança, integrações, identidade visual
+```
+
+## Instalação local
+```bash
+npm install
+cp .env.example .env.local      # preencha com os dados do seu projeto Supabase
+npm run dev                     # http://localhost:3000
+```
+Sem variáveis do Supabase o site abre (modo informativo), mas login/catálogo ficam indisponíveis e rotas protegidas redirecionam para o login.
+
+## Configuração do Supabase
+1. Crie um projeto em supabase.com.
+2. Em **SQL Editor** (ou `supabase db push` com a CLI), execute **em ordem** os arquivos de `supabase/migrations/`.
+3. **Authentication → URL Configuration:** Site URL = seu domínio; adicione `https://SEU-DOMINIO/auth/callback` em Redirect URLs.
+4. **Authentication → Providers → Email:** mantenha *Confirm email* ligado (verificação de e-mail). Configure SMTP próprio para produção.
+5. Copie `Project URL` e `anon key` para `NEXT_PUBLIC_SUPABASE_*`; a `service_role` vai **somente** em `SUPABASE_SERVICE_ROLE_KEY` (servidor).
+6. Crie o primeiro SUPERADMIN (SQL Editor, uma única vez, após o usuário se cadastrar):
+   ```sql
+   insert into public.platform_staff (user_id, role)
+   select id, 'superadmin' from auth.users where email = 'seu-email@dominio.com.br';
+   ```
+7. Agende a liberação de reservas expiradas (Database → Cron / pg_cron), a cada minuto:
+   `select public.release_expired_reservations();`
+8. Habilite backups (PITR em planos pagos) — veja `docs/SEGURANCA.md`.
+
+## Publicação na Vercel
+1. Importe o repositório do GitHub na Vercel (framework: Next.js, detectado automaticamente).
+2. Cadastre as variáveis de `.env.example` em *Settings → Environment Variables* (Production/Preview).
+3. Deploy. Depois aponte o domínio próprio e atualize `NEXT_PUBLIC_SITE_URL` e as URLs do Supabase Auth.
+
+## Testes
+```bash
+npm test          # unitários (validadores, máscaras, RBAC, schemas, rate limit)
+npm run typecheck
+npm run test:db   # sobe PostgreSQL temporário, aplica as migrations e roda os testes de banco
+```
+`test:db` exige binários do PostgreSQL 14+ (`PGBIN` para customizar) e simula o ambiente Supabase (`auth.users`, `auth.uid()`, papéis `anon`/`authenticated`/`service_role`).
+
+## Modelo de dados e segurança (resumo)
+- **Multi-tenant:** toda tabela de negócio é filtrada por RLS via `organization_members`; funções `app.org_can(org, permissão)` e `app.is_platform_staff(...)` (SECURITY DEFINER, sem recursão).
+- **RBAC:** papéis globais (`superadmin, diretor, administrador, financeiro, suporte`) em `platform_staff`; papéis por empresa (`admin_empresa, gerente, vendedor, comprador_empresarial, prestador`) com permissões em `role_permissions`. Comprador PF = qualquer usuário autenticado.
+- **Dinheiro em centavos (bigint)**; pedidos, pagamentos, razão, repasses e estoque **não aceitam escrita direta do cliente** — só funções SQL transacionais e `service_role`.
+- **Estoque:** `CHECK` impede negativo; checkout trava linhas em ordem fixa, reserva com expiração e libera automaticamente.
+- **Razão financeiro append-only** (`ledger_entries`); saldo = soma dos lançamentos. Webhooks idempotentes (`payment_events` único por provedor+evento).
+- **Regras comerciais versionadas** (`commission_rules` imutável) e congeladas em cada subpedido.
+- **Auditoria** por trigger em tabelas críticas (`audit_logs`, imutável).
+- **Produtos regulados:** categorias com `requires_documentation` só publicam com documento aprovado.
+
+Detalhes: `docs/SEGURANCA.md`. Integrações: `docs/INTEGRACOES.md`.
+
+## Status por etapa
+| Etapa | Item | Situação |
+|---|---|---|
+| 1 | Estrutura, identidade visual (logo, símbolo, ícone, manual) | ✅ SVG; ⚠️ PNG/ICO a exportar |
+| 1 | Banco: 8 migrations, RLS, funções transacionais | ✅ validado com 90+ asserções em PostgreSQL 16 |
+| 1 | Autenticação: cadastro PF/PJ, login, logout, recuperação, verificação de e-mail, termos/consentimentos | ✅ implementado e compilando; ⚠️ fluxo ponta a ponta depende de um projeto Supabase real (não testado aqui) |
+| 1 | Permissões (RBAC no banco + espelho na UI) | ✅ testado no banco |
+| 2 | Marketplace público: home, busca, listagem, página de produto, SEO (sitemap, robots, JSON-LD, OG) | ✅ implementado; ⚠️ sem imagens de produto ainda |
+| 2 | Cadastro de empresa (cria loja, plano Básico) | ✅ |
+| 2 | Painel do vendedor: CRUD de produtos/serviços, upload de fotos, páginas de empresas e serviços, favoritos, avaliações | ❌ pendente (banco pronto) |
+| 3 | Painéis comprador/vendedor, orçamentos e negociação (UI) | ❌ pendente (tabelas, RLS e regras de transição prontas) |
+| 4 | Carrinho/checkout/pedidos/estoque (UI + rota de pagamento + webhook) | ❌ pendente (RPCs `cart_set_item`, `checkout_create_order`, `confirm_payment` prontas e testadas) |
+| 5 | Logística, financeiro, assinaturas, painel administrativo | ❌ pendente (tabelas/regras base prontas) |
+| 6 | INFINITEX AGRO AI, relatórios, testes E2E/responsividade | ❌ pendente (`ai_interactions` pronta) |
+
+## Pagamentos
+Nenhum provedor foi integrado nem homologado. O banco já exige que a cobrança bata com o total do pedido e que a confirmação só ocorra via `service_role` (webhook validado). Enquanto não houver credenciais e homologação, o checkout deve operar apenas em modo `sandbox` (`PAYMENTS_PROVIDER=sandbox`).
+
+## Manuais
+Manuais do administrador, vendedor e comprador serão escritos junto com as telas correspondentes (Etapas 3–5), para não documentar funcionalidades inexistentes.

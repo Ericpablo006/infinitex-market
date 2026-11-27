@@ -1,0 +1,18 @@
+@import '@fontsource-variable/inter';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { font-family: 'Inter Variable', Inter, system-ui, sans-serif; }
+  body { @apply bg-fundo text-marinho antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-verde-500; }
+}
+@layer components {
+  .btn { @apply inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-verde text-white hover:bg-verde-500; }
+  .btn-outline { @apply btn border border-prata bg-white text-marinho hover:bg-verde-50; }
+  .card { @apply rounded-xl border border-prata/60 bg-white p-5 shadow-sm; }
+  .input { @apply w-full rounded-lg border border-prata bg-white px-3 py-2.5 text-base text-marinho placeholder:text-marinho/40 focus:border-verde-500; }
+  .label { @apply mb-1 block text-sm font-medium; }
+}

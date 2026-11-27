@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" role="img" aria-label="INFINITEX">
+  <rect width="40" height="40" rx="9" fill="#174D38"/>
+  <path d="M20 20 L12.5 12.5 L5 20 L12.5 27.5 Z" fill="#347B56"/>
+  <path d="M20 20 L27.5 12.5 L35 20 L27.5 27.5 Z" fill="#B9C2C5"/>
+  <text x="50" y="28" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="20" letter-spacing="1" fill="#174D38">INFINITEX</text>
+</svg>
