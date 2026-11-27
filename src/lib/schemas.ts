@@ -35,3 +35,40 @@ export const organizacaoSchema = z.object({
   const ok = d.length === 14 ? isValidCnpj(d) : isValidCpf(d);
   if (!ok) ctx.addIssue({ code: 'custom', path: ['document'], message: 'CPF/CNPJ inválido' });
 });
+
+import { parseBRLToCents } from './br';
+const money = (msg: string) => z.string().transform((v, ctx) => { const c = parseBRLToCents(v); if (c === null || c < 0) { ctx.addIssue({ code: 'custom', message: msg }); return z.NEVER; } return c; });
+const optMoney = z.string().optional().transform((v, ctx) => { if (!v || !v.trim()) return null; const c = parseBRLToCents(v); if (c === null || c < 0) { ctx.addIssue({ code: 'custom', message: 'Valor inválido' }); return z.NEVER; } return c; });
+const optInt = z.string().optional().transform((v) => (v && v.trim() !== '' && !isNaN(Number(v)) ? Math.round(Number(v)) : null));
+const optText = z.string().trim().max(2000).optional().transform((v) => (v ? v : null));
+const uf = z.string().trim().toUpperCase().optional().transform((v) => (v ? v : null)).refine((v) => v === null || /^[A-Z]{2}$/.test(v), 'UF inválida');
+
+export const produtoSchema = z.object({
+  name: z.string().trim().min(3, 'Informe o nome (mín. 3 caracteres)').max(200),
+  categoryId: z.string().uuid('Selecione a categoria'),
+  subcategoryId: z.string().optional().transform((v) => (v ? v : null)),
+  description: optText, brand: optText, manufacturer: optText, sku: optText,
+  price: money('Informe um preço válido'), promo: optMoney,
+  unit: z.string().trim().min(1).max(20).default('un'),
+  weight: optInt, length: optInt, width: optInt, height: optInt,
+  city: optText, state: uf, deliveryInfo: optText,
+  allowsDirect: z.string().optional().transform((v) => v === 'on'),
+  allowsQuote: z.string().optional().transform((v) => v === 'on'),
+}).superRefine((v, ctx) => {
+  if (v.promo !== null && v.promo >= v.price) ctx.addIssue({ code: 'custom', path: ['promo'], message: 'A promoção deve ser menor que o preço' });
+});
+
+export const servicoSchema = z.object({
+  title: z.string().trim().min(3, 'Informe o título').max(200),
+  categoryId: z.string().uuid('Selecione a categoria'),
+  description: optText, price: optMoney, priceUnit: optText,
+  city: optText, state: uf, availability: optText, conditions: optText,
+});
+
+export const entregaSchema = z.object({
+  method: z.enum(['shipping', 'pickup', 'arranged']),
+  name: z.string().trim().min(2, 'Informe o nome').max(100),
+  price: money('Valor inválido'),
+  days: optInt,
+  states: z.string().optional().transform((v) => (v ? v.split(/[\s,;]+/).map((s) => s.toUpperCase()).filter(Boolean) : null)).refine((v) => v === null || v.every((s) => /^[A-Z]{2}$/.test(s)), 'Use siglas de UF separadas por vírgula'),
+});

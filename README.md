@@ -5,7 +5,7 @@ Marketplace nacional do agronegócio — produto da **INFINITEX RURAL** (INFINIT
 
 Stack: Next.js 15 · React 19 · TypeScript · Tailwind 3 · Supabase (PostgreSQL, Auth, Storage) · Vercel.
 
-> **Estado do projeto: Etapa 1 concluída + parte da Etapa 2.** Veja [Status](#status-por-etapa). Nada aqui é declarado pronto sem teste; as pendências estão listadas abertamente.
+> **Estado do projeto: Etapas 1 e 2 implementadas (a validar contra um projeto Supabase real).** Veja [Status](#status-por-etapa). Nada aqui é declarado pronto sem teste; as pendências estão listadas abertamente.
 
 ## Estrutura
 ```
@@ -52,7 +52,7 @@ Sem variáveis do Supabase o site abre (modo informativo), mas login/catálogo f
 ```bash
 npm test          # unitários (validadores, máscaras, RBAC, schemas, rate limit)
 npm run typecheck
-npm run test:db   # sobe PostgreSQL temporário, aplica as migrations e roda os testes de banco
+npm run test:db   # (inclui políticas de Storage simuladas) sobe PostgreSQL temporário, aplica as migrations e roda os testes de banco
 ```
 `test:db` exige binários do PostgreSQL 14+ (`PGBIN` para customizar) e simula o ambiente Supabase (`auth.users`, `auth.uid()`, papéis `anon`/`authenticated`/`service_role`).
 
@@ -77,7 +77,11 @@ Detalhes: `docs/SEGURANCA.md`. Integrações: `docs/INTEGRACOES.md`.
 | 1 | Permissões (RBAC no banco + espelho na UI) | ✅ testado no banco |
 | 2 | Marketplace público: home, busca, listagem, página de produto, SEO (sitemap, robots, JSON-LD, OG) | ✅ implementado; ⚠️ sem imagens de produto ainda |
 | 2 | Cadastro de empresa (cria loja, plano Básico) | ✅ |
-| 2 | Painel do vendedor: CRUD de produtos/serviços, upload de fotos, páginas de empresas e serviços, favoritos, avaliações | ❌ pendente (banco pronto) |
+| 2 | Painel do vendedor: produtos (criar, editar, duplicar, pausar/publicar, excluir logicamente, histórico de preço/estoque), fotos, ajuste de estoque, documentos de produtos regulados, serviços, opções de entrega/retirada, dados da loja | ✅ implementado e compilando; banco/RLS/Storage testados; ⚠️ telas não exercitadas contra Supabase real |
+| 2 | Páginas públicas de empresa e serviços (listagem com filtros, detalhe, JSON-LD, sitemap) | ✅ |
+| 2 | Aprovação pela plataforma (empresas, produtos, serviços, documentos) em `/admin/aprovacoes` | ✅ versão mínima; painel administrativo completo é Etapa 5 |
+| 2 | Favoritos e avaliações (UI) | ❌ pendente (banco pronto; avaliação só após pedido entregue) |
+| 2 | Gestão de equipe/convites no painel da empresa | ❌ pendente (funções SQL prontas) |
 | 3 | Painéis comprador/vendedor, orçamentos e negociação (UI) | ❌ pendente (tabelas, RLS e regras de transição prontas) |
 | 4 | Carrinho/checkout/pedidos/estoque (UI + rota de pagamento + webhook) | ❌ pendente (RPCs `cart_set_item`, `checkout_create_order`, `confirm_payment` prontas e testadas) |
 | 5 | Logística, financeiro, assinaturas, painel administrativo | ❌ pendente (tabelas/regras base prontas) |

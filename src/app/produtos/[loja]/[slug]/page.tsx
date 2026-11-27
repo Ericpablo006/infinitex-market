@@ -7,7 +7,7 @@ import { formatBRL } from '@/lib/br';
 type Row = {
   id: string; name: string; slug: string; description: string | null; brand: string | null; manufacturer: string | null; sku: string | null;
   price_cents: number; promo_price_cents: number | null; unit: string; city: string | null; state: string | null; delivery_info: string | null;
-  allows_direct_purchase: boolean; allows_quote: boolean; categories: { name: string } | null; stores: { name: string; slug: string } | null;
+  allows_direct_purchase: boolean; allows_quote: boolean; product_images: { storage_path: string; sort_order: number }[]; categories: { name: string } | null; stores: { name: string; slug: string } | null;
 };
 async function load(loja: string, slug: string): Promise<Row | null> {
   if (!isSupabaseConfigured()) return null;
@@ -15,7 +15,7 @@ async function load(loja: string, slug: string): Promise<Row | null> {
   const { data: store } = await supabase.from('stores').select('id').eq('slug', loja).maybeSingle();
   if (!store) return null;
   const { data } = await supabase.from('products')
-    .select('id,name,slug,description,brand,manufacturer,sku,price_cents,promo_price_cents,unit,city,state,delivery_info,allows_direct_purchase,allows_quote,categories!products_category_id_fkey(name),stores(name,slug)')
+    .select('id,name,slug,description,brand,manufacturer,sku,price_cents,promo_price_cents,unit,city,state,delivery_info,allows_direct_purchase,allows_quote,categories!products_category_id_fkey(name),stores(name,slug),product_images(storage_path,sort_order)')
     .eq('store_id', store.id).eq('slug', slug).eq('status', 'active').eq('approval', 'approved').is('deleted_at', null).maybeSingle();
   return (data as unknown as Row) ?? null;
 }
@@ -29,14 +29,19 @@ export async function generateMetadata({ params }: { params: Promise<{ loja: str
 export default async function Produto({ params }: { params: Promise<{ loja: string; slug: string }> }) {
   const { loja, slug } = await params; const p = await load(loja, slug);
   if (!p) notFound();
+  const supabase = await createClient();
+  const imgs = [...p.product_images].sort((a, b) => a.sort_order - b.sort_order).map((i) => supabase.storage.from('product-media').getPublicUrl(i.storage_path).data.publicUrl);
   const price = p.promo_price_cents ?? p.price_cents;
-  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description ?? undefined, sku: p.sku ?? undefined,
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description ?? undefined, sku: p.sku ?? undefined, image: imgs.length ? imgs : undefined,
     brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, url: `${siteUrl()}/produtos/${loja}/${slug}`,
     offers: { '@type': 'Offer', priceCurrency: 'BRL', price: (price / 100).toFixed(2), seller: { '@type': 'Organization', name: p.stores?.name } } };
   return (
     <article className="grid gap-8 md:grid-cols-2">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-verde-50 text-verde-500">Sem foto</div>
+      <div className="space-y-2">
+        {imgs[0] ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={imgs[0]} alt={p.name} className="aspect-[4/3] w-full rounded-xl object-cover" /> : <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-verde-50 text-verde-500">Sem foto</div>}
+        {imgs.length > 1 && <ul className="flex gap-2">{imgs.slice(1).map((u) => <li key={u}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={u} alt="" loading="lazy" className="h-16 w-16 rounded-lg object-cover" /></li>)}</ul>}
+      </div>
       <div>
         <p className="text-sm text-marinho/60">{p.categories?.name}</p>
         <h1 className="mt-1 text-3xl font-bold">{p.name}</h1>

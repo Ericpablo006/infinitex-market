@@ -3,9 +3,9 @@ import { isSupabaseConfigured } from './env';
 
 export type ProductCard = {
   id: string; name: string; slug: string; price_cents: number; promo_price_cents: number | null; unit: string;
-  city: string | null; state: string | null; stores: { name: string; slug: string } | null; categories: { name: string; slug: string } | null;
+  city: string | null; state: string | null; image_url?: string | null; stores: { name: string; slug: string } | null; categories: { name: string; slug: string } | null;
 };
-const CARD = 'id,name,slug,price_cents,promo_price_cents,unit,city,state,stores(name,slug),categories!products_category_id_fkey(name,slug)';
+const CARD = 'id,name,slug,price_cents,promo_price_cents,unit,city,state,stores(name,slug),categories!products_category_id_fkey(name,slug),product_images(storage_path,sort_order)';
 
 export async function getCategories() {
   if (!isSupabaseConfigured()) return [];
@@ -28,5 +28,9 @@ export async function searchProducts(opts: { q?: string; category?: string; page
   const q = opts.q?.trim().slice(0, 100);
   if (q) query = query.or(`name.ilike.%${q.replace(/[%,()*]/g, ' ')}%,brand.ilike.%${q.replace(/[%,()*]/g, ' ')}%`);
   const { data, count } = await query.order('featured', { ascending: false }).order('created_at', { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1);
-  return { items: (data ?? []) as unknown as ProductCard[], total: count ?? 0 };
+  const items = ((data ?? []) as unknown as (ProductCard & { product_images?: { storage_path: string; sort_order: number }[] })[]).map((p) => {
+    const first = [...(p.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
+    return { ...p, image_url: first ? supabase.storage.from('product-media').getPublicUrl(first.storage_path).data.publicUrl : null };
+  });
+  return { items: items as ProductCard[], total: count ?? 0 };
 }

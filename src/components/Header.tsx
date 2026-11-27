@@ -22,6 +22,7 @@ export async function Header() {
         </form>
         <nav className="ml-auto flex items-center gap-3 text-sm font-medium" aria-label="Principal">
           <Link href="/produtos" className="hidden hover:text-verde-500 sm:inline">Produtos</Link>
+          <Link href="/servicos" className="hidden hover:text-verde-500 sm:inline">Serviços</Link>
           {email ? (
             <>
               <Link href="/conta" className="btn-outline">Minha conta</Link>
