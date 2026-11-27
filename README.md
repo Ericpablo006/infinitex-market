@@ -20,6 +20,9 @@ public/brand        Logotipo, símbolo, ícones — manual em docs/IDENTIDADE-VI
 docs/               Segurança, integrações, identidade visual
 ```
 
+## Publicar
+Passo a passo (Supabase + Vercel, ~30 min): **`docs/DEPLOY.md`**. O esquema completo em um único arquivo: `supabase/schema.sql` (regenere com `npm run db:bundle`).
+
 ## Modo de demonstração (ver o sistema funcionando em 1 comando)
 `npm run demo` sobe PostgreSQL + mini-Supabase + app com dados fictícios e 10 contas de todos os perfis. Detalhes, contas e limites em `docs/DEMO.md`.
 
@@ -33,7 +36,7 @@ Sem variáveis do Supabase o site abre (modo informativo), mas login/catálogo f
 
 ## Configuração do Supabase
 1. Crie um projeto em supabase.com.
-2. Em **SQL Editor** (ou `supabase db push` com a CLI), execute **em ordem** os arquivos de `supabase/migrations/`.
+2. Em **SQL Editor**, cole e rode `supabase/schema.sql` uma vez (ou `supabase db push` com a CLI, que usa `supabase/migrations/`).
 3. **Authentication → URL Configuration:** Site URL = seu domínio; adicione `https://SEU-DOMINIO/auth/callback` em Redirect URLs.
 4. **Authentication → Providers → Email:** mantenha *Confirm email* ligado (verificação de e-mail). Configure SMTP próprio para produção.
 5. Copie `Project URL` e `anon key` para `NEXT_PUBLIC_SUPABASE_*`; a `service_role` vai **somente** em `SUPABASE_SERVICE_ROLE_KEY` (servidor).
