@@ -21,6 +21,7 @@ export async function Header() {
         <form action="/produtos" className="ml-4 hidden flex-1 md:block" role="search">
           <label htmlFor="q" className="sr-only">Buscar produtos</label>
           <input id="q" name="q" type="search" placeholder="Buscar máquinas, insumos, sementes…" className="input" />
+          {process.env.ANTHROPIC_API_KEY && <label className="mt-1 flex items-center gap-1 text-xs text-marinho/70"><input type="checkbox" name="ia" value="1" /> Busca inteligente (IA)</label>}
         </form>
         <nav className="ml-auto flex items-center gap-3 text-sm font-medium" aria-label="Principal">
           <Link href="/produtos" className="hidden hover:text-verde-500 sm:inline">Produtos</Link>

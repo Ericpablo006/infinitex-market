@@ -1,5 +1,7 @@
 import { StatefulForm, FField, FCheck } from './forms';
 import { salvarProdutoAction } from '@/app/vendedor/actions';
+import { AiDescriptionButton } from './AiButtons';
+import { aiEnabled } from '@/lib/ai/client';
 
 export type Cat = { id: string; name: string; parent_id: string | null; is_service: boolean };
 export type ProductDefaults = Partial<{ id: string; name: string; category_id: string; subcategory_id: string | null; description: string | null; brand: string | null; manufacturer: string | null; sku: string | null;
@@ -17,6 +19,7 @@ export function ProductForm({ orgId, cats, d = {} }: { orgId: string; cats: Cat[
         <FField as="select" label="Subcategoria (opcional)" name="subcategoryId" defaultValue={d.subcategory_id ?? ''}><option value="">—</option>{subs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</FField>
       </div>
       <FField as="textarea" label="Descrição" name="description" defaultValue={d.description ?? ''} />
+      {aiEnabled() && <AiDescriptionButton orgId={orgId} />}
       <div className="grid gap-3 sm:grid-cols-3">
         <FField label="Marca" name="brand" defaultValue={d.brand ?? ''} /><FField label="Fabricante" name="manufacturer" defaultValue={d.manufacturer ?? ''} /><FField label="SKU" name="sku" defaultValue={d.sku ?? ''} />
       </div>

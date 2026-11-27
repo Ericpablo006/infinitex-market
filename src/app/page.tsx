@@ -3,11 +3,13 @@ import { getCategories, searchProducts } from '@/lib/catalog';
 import { ProductCardView } from '@/components/ProductCard';
 import { isSupabaseConfigured } from '@/lib/env';
 import { Alert } from '@/components/ui';
-
-export const revalidate = 300;
+import { recommendFor } from '@/lib/recommend';
+import { createClient } from '@/lib/supabase/server';
 
 export default async function Home() {
   const [cats, featured] = await Promise.all([getCategories(), searchProducts({ pageSize: 8 })]);
+  const user = isSupabaseConfigured() ? (await (await createClient()).auth.getUser()).data.user : null;
+  const recs = user ? await recommendFor(user.id) : [];
   return (
     <div className="space-y-12">
       {!isSupabaseConfigured() && <Alert kind="info">Backend em configuração: defina as variáveis do Supabase para carregar o catálogo (veja o README).</Alert>}
@@ -32,6 +34,8 @@ export default async function Home() {
           </ul>
         )}
       </section>
+
+      {recs.length > 0 && <section aria-labelledby="rec"><h2 id="rec" className="mb-1 text-xl font-bold">Recomendados para você</h2><p className="mb-3 text-xs text-marinho/60">Com base nos seus favoritos e orçamentos. Calculado na plataforma, sem enviar seus dados a terceiros.</p><ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">{recs.map((p) => <li key={p.id}><ProductCardView p={p} /></li>)}</ul></section>}
 
       <section aria-labelledby="dest">
         <div className="mb-4 flex items-end justify-between"><h2 id="dest" className="text-xl font-bold">Produtos em destaque</h2><Link href="/produtos" className="text-sm text-verde-500 underline">Ver todos</Link></div>

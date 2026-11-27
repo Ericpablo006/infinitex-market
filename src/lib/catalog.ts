@@ -14,7 +14,7 @@ export async function getCategories() {
   return data ?? [];
 }
 
-export async function searchProducts(opts: { q?: string; category?: string; page?: number; pageSize?: number }) {
+export async function searchProducts(opts: { q?: string; category?: string; state?: string | null; maxPriceCents?: number | null; page?: number; pageSize?: number }) {
   if (!isSupabaseConfigured()) return { items: [] as ProductCard[], total: 0 };
   const pageSize = opts.pageSize ?? 24, page = Math.max(1, opts.page ?? 1);
   const supabase = await createClient();
@@ -25,6 +25,8 @@ export async function searchProducts(opts: { q?: string; category?: string; page
     if (!cat) return { items: [], total: 0 };
     query = query.eq('category_id', cat.id);
   }
+  if (opts.state) query = query.eq('state', opts.state);
+  if (opts.maxPriceCents) query = query.lte('price_cents', opts.maxPriceCents);
   const q = opts.q?.trim().slice(0, 100);
   if (q) query = query.or(`name.ilike.%${q.replace(/[%,()*]/g, ' ')}%,brand.ilike.%${q.replace(/[%,()*]/g, ' ')}%`);
   const { data, count } = await query.order('featured', { ascending: false }).order('created_at', { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1);

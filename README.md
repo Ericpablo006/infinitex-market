@@ -5,7 +5,7 @@ Marketplace nacional do agronegócio — produto da **INFINITEX RURAL** (INFINIT
 
 Stack: Next.js 15 · React 19 · TypeScript · Tailwind 3 · Supabase (PostgreSQL, Auth, Storage) · Vercel.
 
-> **Estado do projeto: Etapas 1 a 5 implementadas (pagamentos SOMENTE em modo de testes) (a validar contra um projeto Supabase real).** Veja [Status](#status-por-etapa). Nada aqui é declarado pronto sem teste; as pendências estão listadas abertamente.
+> **Estado do projeto: Etapas 1 a 6 implementadas (pagamentos SOMENTE em modo de testes) (a validar contra um projeto Supabase real).** Veja [Status](#status-por-etapa). Nada aqui é declarado pronto sem teste; as pendências estão listadas abertamente.
 
 ## Estrutura
 ```
@@ -53,6 +53,7 @@ Sem variáveis do Supabase o site abre (modo informativo), mas login/catálogo f
 ```bash
 npm test          # unitários (validadores, máscaras, RBAC, schemas, rate limit)
 npm run typecheck
+npm run test:e2e  # navegador (Chromium) contra o build: exige `npm run build` e Playwright
 npm run test:db   # (inclui políticas de Storage simuladas) sobe PostgreSQL temporário, aplica as migrations e roda os testes de banco
 ```
 `test:db` exige binários do PostgreSQL 14+ (`PGBIN` para customizar) e simula o ambiente Supabase (`auth.users`, `auth.uid()`, papéis `anon`/`authenticated`/`service_role`).
@@ -98,12 +99,23 @@ Detalhes: `docs/SEGURANCA.md`. Integrações: `docs/INTEGRACOES.md`.
 | 5 | Assinaturas: planos configuráveis, contratação, faturas, renovação 5 dias antes, inadimplência com carência de 7 dias, rebaixamento ao Básico com pausa de anúncios excedentes, preço contratado preservado | ✅ lógica testada; ⚠️ cobrança real de fatura/recorrência depende do provedor (hoje: simulação sandbox) |
 | 5 | Painel administrativo: indicadores e gráfico, empresas (ativar/suspender/recusar), usuários e papéis (só SUPERADMIN concede), anúncios (destacar/pausar), categorias/subcategorias, pedidos, orçamentos, planos, cupons, avaliações (moderação), suporte, LGPD, auditoria (acessos, logins falhos, ações financeiras/administrativas), configurações | ✅ telas compilando; permissões validadas no banco |
 | 5 | Aplicação do RBAC em cada tela admin por papel (diretor: leitura; financeiro: financeiro; suporte: chamados/avaliações/LGPD) | ✅ servidor + banco; ⚠️ não exercitado com sessões reais |
-| 6 | INFINITEX AGRO AI, relatórios, testes E2E/responsividade | ❌ pendente (`ai_interactions` pronta) |
+| 6 | INFINITEX AGRO AI (busca inteligente, descrição, análise de vendas, resumo de negociação, rascunho de resposta, sugestões administrativas) + recomendações locais | ✅ implementado e testado com respostas simuladas; ⚠️ **não testado contra a API real** (sem chave); desativado sem `ANTHROPIC_API_KEY`. Ver `docs/IA.md` |
+| 6 | Governança de IA: consentimento LGPD, minimização de dados, sem ferramentas/ações, limites, auditoria | ✅ |
+| 6 | Relatórios do vendedor (por plano, aplicado no banco), CSV, resumo semanal automático; exportações CSV administrativas | ✅ banco testado |
+| 6 | CSP com nonce, ícones PNG/ICO, 0 vulnerabilidades em `npm audit` | ✅ |
+| 6 | Testes de navegador (responsividade, acessibilidade, CSP, rotas, APIs) | ✅ 190 verificações sem backend; ⚠️ fluxo ponta a ponta com Supabase real: checklist em `docs/TESTES.md` |
+| — | Provedor de pagamento real, SMTP, revisão jurídica, teste de carga | ❌ fora do escopo técnico atual — ver pendências |
 
 ## Pagamentos
 **Modo de testes (sandbox):** com `PAYMENTS_PROVIDER=sandbox` e `PAYMENTS_WEBHOOK_SECRET` definido, a tela do pedido oferece “Simular pagamento”, que envia um webhook assinado pelo MESMO caminho de produção (`/api/webhooks/payments`). O Pix gerado é marcado como não pagável. Trocar para um provedor real exige implementar `PaymentProvider` (ver `docs/INTEGRACOES.md`).
 
 Nenhum provedor foi integrado nem homologado. O banco já exige que a cobrança bata com o total do pedido e que a confirmação só ocorra via `service_role` (webhook validado). Enquanto não houver credenciais e homologação, o checkout deve operar apenas em modo `sandbox` (`PAYMENTS_PROVIDER=sandbox`).
 
-## Manuais
-Manuais do administrador, vendedor e comprador serão escritos junto com as telas correspondentes (Etapas 3–5), para não documentar funcionalidades inexistentes.
+## Manuais e documentação
+`docs/MANUAL-COMPRADOR.md`, `docs/MANUAL-VENDEDOR.md`, `docs/MANUAL-ADMIN.md`, `docs/IA.md`, `docs/TESTES.md` (inclui checklist de homologação), `docs/SEGURANCA.md`, `docs/INTEGRACOES.md`, `docs/CREDITO-RURAL.md`, `docs/IDENTIDADE-VISUAL.md`.
+
+## Antes de ir a produção (resumo honesto)
+1. Rodar o checklist de homologação em um projeto Supabase de staging (`docs/TESTES.md`).
+2. Integrar e homologar um provedor de pagamento real; até lá `PAYMENTS_PROVIDER=sandbox` e nenhum valor real é cobrado.
+3. Revisão jurídica dos Termos, da Política de Privacidade e do contrato de IA; SMTP próprio; backups/PITR; monitoramento; teste de carga.
+4. Observação de desempenho: com CSP por nonce todas as páginas são renderizadas por requisição (sem cache estático de HTML); use CDN/cache de dados se o tráfego exigir.

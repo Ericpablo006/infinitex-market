@@ -4,6 +4,8 @@ import { StatefulForm, FField } from './forms';
 import { anexarAction, enviarMensagemAction, enviarPropostaAction, responderPropostaAction, statusOrcamentoAction } from '@/app/orcamento/actions';
 import { ConfirmButton } from './forms';
 import { Alert } from './ui';
+import { aiEnabled } from '@/lib/ai/client';
+import { resumirNegociacaoAction, sugerirRespostaAction } from '@/app/ia/actions';
 
 const STATUS: Record<string, string> = { requested: 'Solicitado', in_analysis: 'Em análise', proposal_sent: 'Proposta enviada', negotiating: 'Em negociação', accepted: 'Aceito', rejected: 'Recusado', expired: 'Expirado', cancelled: 'Cancelado' };
 export const statusLabel = (s: string) => STATUS[s] ?? s;
@@ -68,6 +70,10 @@ export async function QuoteThread({ quoteId, side, back, extra }: { quoteId: str
           <form action={statusOrcamentoAction} className="mt-3">{hid({ quoteId, back })}<input type="hidden" name="status" value="cancelled" /><ConfirmButton message="Cancelar este orçamento?">Cancelar orçamento</ConfirmButton></form>)}
       </section>
 
+      {aiEnabled() && !terminal && (
+        <section className="card"><h2 className="mb-2 font-semibold">✨ Assistente de IA</h2><p className="mb-2 text-xs text-marinho/60">Trechos desta negociação (sem CPF/CNPJ, e-mail, telefone ou CEP) são enviados ao provedor de IA, com sua autorização. A IA só sugere.</p>
+          <div className="grid gap-3 sm:grid-cols-2"><StatefulForm action={resumirNegociacaoAction} hidden={{ quoteId }} submit="Resumir negociação" pending="Resumindo…"><span /></StatefulForm>
+            {side === 'seller' && <StatefulForm action={sugerirRespostaAction} hidden={{ quoteId }} submit="Sugerir resposta ao comprador" pending="Redigindo…"><span /></StatefulForm>}</div></section>)}
       <section className="card"><h2 className="mb-2 font-semibold">Conversa</h2>
         <ul className="mb-3 max-h-96 space-y-2 overflow-y-auto text-sm" aria-live="polite">{(msgs ?? []).length === 0 && <li className="text-marinho/60">Nenhuma mensagem.</li>}
           {(msgs ?? []).map((m) => <li key={m.id} className={`max-w-[85%] rounded-lg px-3 py-2 ${m.sender_id === user?.id ? 'ml-auto bg-verde-50' : 'bg-fundo'}`}><p className="whitespace-pre-line">{m.body}</p><p className="text-[11px] text-marinho/50">{formatDateTime(m.created_at)}</p></li>)}</ul>

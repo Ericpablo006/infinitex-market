@@ -3,18 +3,22 @@ import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { siteUrl } from '@/lib/env';
+import { headers } from 'next/headers';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: 'INFINITEX MARKET — Marketplace Nacional do Agronegócio', template: '%s | INFINITEX MARKET' },
   description: 'Agro conectado. Negócios inteligentes. Compre, venda e solicite orçamentos de máquinas, insumos e serviços do agronegócio em todo o Brasil.',
   openGraph: { type: 'website', locale: 'pt_BR', siteName: 'INFINITEX MARKET', title: 'INFINITEX MARKET', description: 'Marketplace nacional do agronegócio — INFINITEX RURAL.' },
-  icons: { icon: '/icon.svg' },
+  icons: { icon: [{ url: '/favicon.ico', sizes: '32x32' }, { url: '/icon.svg', type: 'image/svg+xml' }], apple: '/apple-icon.png' },
   manifest: '/manifest.webmanifest',
 };
 export const viewport: Viewport = { themeColor: '#174D38', width: 'device-width', initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Ler o cabeçalho da requisição torna TODAS as páginas dinâmicas: necessário para que o nonce da CSP
+  // (gerado no middleware a cada requisição) seja aplicado aos scripts. HTML estático não teria nonce e a CSP bloquearia a hidratação.
+  await headers();
   return (
     <html lang="pt-BR">
       <body>

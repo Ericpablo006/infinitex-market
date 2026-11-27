@@ -8,7 +8,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const links: [string, string, boolean][] = [
     ['/admin', 'Painel', true], ['/admin/aprovacoes', 'Aprovações', canAdmin(roles, 'empresas')], ['/admin/empresas', 'Empresas', canAdmin(roles, 'empresas')],
     ['/admin/usuarios', 'Usuários e papéis', canAdmin(roles, 'empresas') || canAdmin(roles, 'papeis')], ['/admin/anuncios', 'Anúncios', canAdmin(roles, 'empresas')], ['/admin/categorias', 'Categorias', canAdmin(roles, 'empresas')],
-    ['/admin/pedidos', 'Pedidos', true], ['/admin/orcamentos', 'Orçamentos', canAdmin(roles, 'suporte')], ['/admin/financeiro', 'Financeiro', canAdmin(roles, 'financeiro')],
+    ['/admin/pedidos', 'Pedidos', true], ['/admin/orcamentos', 'Orçamentos', canAdmin(roles, 'suporte')], ['/admin/financeiro', 'Financeiro', canAdmin(roles, 'financeiro')], ['/admin/relatorios', 'Relatórios (CSV)', canAdmin(roles, 'financeiro')], ['/admin/ia', 'IA', true],
     ['/admin/planos', 'Planos e assinaturas', canAdmin(roles, 'empresas')], ['/admin/cupons', 'Cupons', canAdmin(roles, 'empresas')], ['/admin/avaliacoes', 'Avaliações', canAdmin(roles, 'suporte')],
     ['/admin/suporte', 'Suporte e disputas', canAdmin(roles, 'suporte')], ['/admin/lgpd', 'Solicitações LGPD', canAdmin(roles, 'suporte')], ['/admin/auditoria', 'Auditoria', canAdmin(roles, 'auditoria')], ['/admin/configuracoes', 'Configurações', canAdmin(roles, 'empresas')],
   ];

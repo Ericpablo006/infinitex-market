@@ -9,7 +9,7 @@ export function SubmitButton({ children, pending: label = 'Aguarde…' }: { chil
 
 export function Alert({ kind = 'error', children }: { kind?: 'error' | 'success' | 'info'; children: ReactNode }) {
   const cls = { error: 'border-red-300 bg-red-50 text-red-900', success: 'border-verde-500/40 bg-verde-50 text-verde', info: 'border-prata bg-white text-marinho' }[kind];
-  return <div role={kind === 'error' ? 'alert' : 'status'} className={`rounded-lg border px-4 py-3 text-sm ${cls}`}>{children}</div>;
+  return <div role={kind === 'error' ? 'alert' : 'status'} className={`whitespace-pre-line rounded-lg border px-4 py-3 text-sm ${cls}`}>{children}</div>;
 }
 
 export function Field({ label, name, type = 'text', mask, error, ...rest }:

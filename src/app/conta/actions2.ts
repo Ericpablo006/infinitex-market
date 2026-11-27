@@ -63,9 +63,9 @@ export async function encerrarOutrasSessoesAction(_: FormState): Promise<FormSta
 export async function salvarPreferenciasAction(_: FormState, fd: FormData): Promise<FormState> {
   const { s, user } = await me(); if (!user) return { error: 'Sessão expirada.' };
   const prefs = { email_quotes: fd.get('email_quotes') === 'on', email_orders: fd.get('email_orders') === 'on' };
-  const marketing = fd.get('marketing') === 'on';
-  const [a, b] = await Promise.all([s.from('profiles').update({ preferences: prefs }).eq('id', user.id), s.from('consents').insert({ user_id: user.id, kind: 'marketing', version: '2026-01', granted: marketing })]);
-  return a.error || b.error ? { error: 'Não foi possível salvar.' } : { ok: 'Preferências salvas.' };
+  const marketing = fd.get('marketing') === 'on'; const ai = fd.get('ai_processing') === 'on';
+  const [a, b, c] = await Promise.all([s.from('profiles').update({ preferences: prefs }).eq('id', user.id), s.from('consents').insert({ user_id: user.id, kind: 'marketing', version: '2026-01', granted: marketing }), s.from('consents').insert({ user_id: user.id, kind: 'ai_processing', version: '2026-01', granted: ai })]);
+  return a.error || b.error || c.error ? { error: 'Não foi possível salvar.' } : { ok: 'Preferências salvas.' };
 }
 export async function solicitarDadosAction(_: FormState, fd: FormData): Promise<FormState> {
   const { s, user } = await me(); if (!user) return { error: 'Sessão expirada.' };
