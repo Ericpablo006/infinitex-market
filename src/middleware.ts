@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PROTECTED = ['/conta', '/vendedor', '/admin', '/checkout', '/carrinho'];
+const PROTECTED = ['/conta', '/vendedor', '/admin', '/checkout', '/carrinho', '/orcamento', '/convite'];
 const AUTH_ONLY_GUEST = ['/login', '/cadastro', '/recuperar-senha'];
 
 export async function middleware(request: NextRequest) {

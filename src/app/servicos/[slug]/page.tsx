@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/env';
 import { formatBRL } from '@/lib/br';
+import Link from 'next/link';
+import { favoritoAction } from '@/app/conta/actions2';
 
 async function load(slug: string) {
   if (!isSupabaseConfigured()) return null;
@@ -21,5 +23,6 @@ export default async function Servico({ params }: { params: Promise<{ slug: stri
       <p className="text-2xl font-extrabold text-verde">{s.price_cents != null ? `${formatBRL(s.price_cents)}${s.price_unit ? ' / ' + s.price_unit : ''}` : 'Sob orçamento'}</p>
       <p className="whitespace-pre-line text-sm">{s.description}</p>
       {s.availability && <p className="text-sm"><strong>Disponibilidade:</strong> {s.availability}</p>}{s.service_conditions && <p className="text-sm"><strong>Condições:</strong> {s.service_conditions}</p>}
-      <p className="rounded-lg border border-prata bg-white p-3 text-sm">A solicitação de orçamento será habilitada na Etapa 3.</p></article>);
+      <div className="flex flex-wrap gap-3 pt-2"><Link href={`/orcamento/novo?servico=${s.id}`} className="btn-primary">Solicitar orçamento</Link>
+        <form action={favoritoAction}><input type="hidden" name="kind" value="service" /><input type="hidden" name="id" value={s.id} /><input type="hidden" name="back" value={`/servicos/${s.slug}`} /><button className="btn-outline">♡ Favoritar / remover</button></form></div></article>);
 }

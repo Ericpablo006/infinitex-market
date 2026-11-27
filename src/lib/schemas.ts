@@ -72,3 +72,32 @@ export const entregaSchema = z.object({
   days: optInt,
   states: z.string().optional().transform((v) => (v ? v.split(/[\s,;]+/).map((s) => s.toUpperCase()).filter(Boolean) : null)).refine((v) => v === null || v.every((s) => /^[A-Z]{2}$/.test(s)), 'Use siglas de UF separadas por vírgula'),
 });
+
+export const orcamentoSchema = z.object({
+  sellerOrgId: z.string().uuid(),
+  productId: z.string().optional().transform((v) => v || null),
+  serviceId: z.string().optional().transform((v) => v || null),
+  description: z.string().trim().min(10, 'Descreva sua necessidade (mín. 10 caracteres)').max(4000),
+  quantity: z.string().transform((v, ctx) => { const n = Number(v.replace(',', '.')); if (!isFinite(n) || n <= 0) { ctx.addIssue({ code: 'custom', message: 'Informe uma quantidade maior que zero' }); return z.NEVER; } return n; }),
+  unit: z.string().trim().max(20).default('un'),
+  itemDescription: z.string().trim().min(2, 'Informe o item').max(300),
+  city: z.string().trim().max(100).optional(),
+  state: z.string().trim().optional().refine((v) => !v || /^[A-Za-z]{2}$/.test(v), 'UF inválida'),
+  neededBy: z.string().optional().transform((v) => v || null).refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Data inválida'),
+  buyerOrgId: z.string().optional().transform((v) => v || null),
+});
+
+export const propostaSchema = z.object({
+  quoteId: z.string().uuid(),
+  total: z.string().transform((v, ctx) => { const c = parseBRLToCents(v); if (c === null || c <= 0) { ctx.addIssue({ code: 'custom', message: 'Informe um valor maior que zero' }); return z.NEVER; } return c; }),
+  validDays: z.string().transform((v, ctx) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 90) { ctx.addIssue({ code: 'custom', message: 'Validade de 1 a 90 dias' }); return z.NEVER; } return n; }),
+  paymentTerms: optText, deliveryTerms: optText, availability: optText, notes: optText,
+});
+
+export const enderecoSchema = z.object({
+  recipient: z.string().trim().min(2, 'Informe o destinatário').max(120),
+  cep: z.string().refine((v) => /^\d{8}$/.test(v.replace(/\D/g, '')), 'CEP inválido'),
+  street: z.string().trim().min(2, 'Informe a rua').max(200), number: z.string().trim().min(1, 'Informe o número').max(20),
+  complement: optText, district: z.string().trim().min(2, 'Informe o bairro').max(100), city: z.string().trim().min(2, 'Informe a cidade').max(100),
+  state: z.string().trim().toUpperCase().refine((v) => /^[A-Z]{2}$/.test(v), 'UF inválida'),
+});

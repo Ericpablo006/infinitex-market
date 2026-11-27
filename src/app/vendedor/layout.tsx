@@ -9,8 +9,8 @@ export default async function VendedorLayout({ children }: { children: React.Rea
   const ctx = await getSellerContext();
   const links: [string, string, boolean][] = [
     ['/vendedor', 'Visão geral', true], ['/vendedor/produtos', 'Produtos', can(ctx.role, 'products.write') || ctx.role === 'prestador' ? true : true],
-    ['/vendedor/servicos', 'Serviços', can(ctx.role, 'services.write')], ['/vendedor/entrega', 'Entrega e retirada', can(ctx.role, 'shipping.manage')],
-    ['/vendedor/loja', 'Minha loja', can(ctx.role, 'org.manage')],
+    ['/vendedor/servicos', 'Serviços', can(ctx.role, 'services.write')], ['/vendedor/orcamentos', 'Orçamentos', can(ctx.role, 'quotes.manage')], ['/vendedor/clientes', 'Clientes', can(ctx.role, 'quotes.manage')], ['/vendedor/entrega', 'Entrega e retirada', can(ctx.role, 'shipping.manage')],
+    ['/vendedor/loja', 'Minha loja', can(ctx.role, 'org.manage')], ['/vendedor/equipe', 'Equipe', can(ctx.role, 'members.manage')],
   ];
   return (
     <div className="grid gap-6 md:grid-cols-[200px_1fr]">

@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured, siteUrl } from '@/lib/env';
 import { formatBRL } from '@/lib/br';
+import Link from 'next/link';
+import { favoritoAction } from '@/app/conta/actions2';
 
 type Row = {
   id: string; name: string; slug: string; description: string | null; brand: string | null; manufacturer: string | null; sku: string | null;
@@ -30,6 +32,8 @@ export default async function Produto({ params }: { params: Promise<{ loja: stri
   const { loja, slug } = await params; const p = await load(loja, slug);
   if (!p) notFound();
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const fav = user ? (await supabase.from('favorites').select('user_id').eq('user_id', user.id).eq('product_id', p.id).maybeSingle()).data : null;
   const imgs = [...p.product_images].sort((a, b) => a.sort_order - b.sort_order).map((i) => supabase.storage.from('product-media').getPublicUrl(i.storage_path).data.publicUrl);
   const price = p.promo_price_cents ?? p.price_cents;
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description ?? undefined, sku: p.sku ?? undefined, image: imgs.length ? imgs : undefined,
@@ -55,7 +59,11 @@ export default async function Produto({ params }: { params: Promise<{ loja: stri
           {p.sku && <><dt className="text-marinho/60">SKU</dt><dd>{p.sku}</dd></>}
           {p.delivery_info && <><dt className="text-marinho/60">Entrega</dt><dd>{p.delivery_info}</dd></>}
         </dl>
-        <p className="mt-6 rounded-lg border border-prata bg-white p-3 text-sm">Compra e solicitação de orçamento serão habilitadas nas próximas etapas do projeto (carrinho/checkout e orçamentos).</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {p.allows_quote && <Link href={`/orcamento/novo?produto=${p.id}`} className="btn-primary">Solicitar orçamento</Link>}
+          <form action={favoritoAction}><input type="hidden" name="kind" value="product" /><input type="hidden" name="id" value={p.id} /><input type="hidden" name="back" value={`/produtos/${loja}/${slug}`} /><button className="btn-outline">{fav ? '♥ Remover dos favoritos' : '♡ Favoritar'}</button></form>
+        </div>
+        {p.allows_direct_purchase && <p className="mt-3 text-sm text-marinho/60">A compra direta com carrinho será habilitada na Etapa 4.</p>}
       </div>
     </article>
   );

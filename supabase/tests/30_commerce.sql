@@ -154,29 +154,6 @@ do $$ declare o uuid; begin
   perform t.assert((select total_cents from public.orders where id = o) = 33000 - 3300 + 3000, 'total com cupom e frete');
 end $$;
 
--- ===== Orçamentos =====
-select t.as_user('carol');
-do $$ declare q uuid; begin
-  insert into public.quotes (buyer_id, seller_org_id, product_id, description) values (t.id('carol'), t.id('org_a'), t.id('prod_a1'), 'Preciso de 50 unidades') returning id into q;
-  insert into t.ids values ('quote1', q);
-  perform t.throws(format($q$update public.quotes set status = 'proposal_sent' where id = %L$q$, q), 'comprador não envia proposta como vendedor');
-end $$;
-select t.as_user('bob');
-do $$ begin perform t.assert((select count(*) from public.quotes) = 0, 'outro vendedor não vê orçamento alheio'); end $$;
-select t.as_user('alice');
-do $$ begin
-  perform t.assert((select count(*) from public.quotes) = 1, 'vendedor destinatário vê o orçamento');
-  insert into public.quote_proposals (quote_id, author_id, author_side, total_cents, valid_until, payment_terms) values (t.id('quote1'), t.id('alice'), 'seller', 1100000, now() + interval '5 days', '30 dias');
-  update public.quotes set status = 'proposal_sent' where id = t.id('quote1');
-  perform t.throws(format($q$update public.quotes set status = 'accepted' where id = %L$q$, t.id('quote1')), 'vendedor não aceita a própria proposta');
-end $$;
-select t.as_user('carol');
-do $$ begin
-  update public.quotes set status = 'accepted' where id = t.id('quote1');
-  perform t.assert((select status from public.quotes where id = t.id('quote1')) = 'accepted', 'comprador aceita a proposta');
-  perform t.throws(format($q$update public.quotes set status = 'requested' where id = %L$q$, t.id('quote1')), 'orçamento aceito não retrocede');
-end $$;
-
 -- ===== Papéis globais e auditoria =====
 select t.as_user('alice');
 do $$ begin

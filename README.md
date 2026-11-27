@@ -5,7 +5,7 @@ Marketplace nacional do agronegócio — produto da **INFINITEX RURAL** (INFINIT
 
 Stack: Next.js 15 · React 19 · TypeScript · Tailwind 3 · Supabase (PostgreSQL, Auth, Storage) · Vercel.
 
-> **Estado do projeto: Etapas 1 e 2 implementadas (a validar contra um projeto Supabase real).** Veja [Status](#status-por-etapa). Nada aqui é declarado pronto sem teste; as pendências estão listadas abertamente.
+> **Estado do projeto: Etapas 1, 2 e 3 implementadas (a validar contra um projeto Supabase real).** Veja [Status](#status-por-etapa). Nada aqui é declarado pronto sem teste; as pendências estão listadas abertamente.
 
 ## Estrutura
 ```
@@ -41,7 +41,8 @@ Sem variáveis do Supabase o site abre (modo informativo), mas login/catálogo f
    ```
 7. Agende a liberação de reservas expiradas (Database → Cron / pg_cron), a cada minuto:
    `select public.release_expired_reservations();`
-8. Habilite backups (PITR em planos pagos) — veja `docs/SEGURANCA.md`.
+8. Agende também `select public.expire_quotes();` (a cada 15 min) para expirar propostas vencidas.
+9. Habilite backups (PITR em planos pagos) — veja `docs/SEGURANCA.md`.
 
 ## Publicação na Vercel
 1. Importe o repositório do GitHub na Vercel (framework: Next.js, detectado automaticamente).
@@ -82,7 +83,11 @@ Detalhes: `docs/SEGURANCA.md`. Integrações: `docs/INTEGRACOES.md`.
 | 2 | Aprovação pela plataforma (empresas, produtos, serviços, documentos) em `/admin/aprovacoes` | ✅ versão mínima; painel administrativo completo é Etapa 5 |
 | 2 | Favoritos e avaliações (UI) | ❌ pendente (banco pronto; avaliação só após pedido entregue) |
 | 2 | Gestão de equipe/convites no painel da empresa | ❌ pendente (funções SQL prontas) |
-| 3 | Painéis comprador/vendedor, orçamentos e negociação (UI) | ❌ pendente (tabelas, RLS e regras de transição prontas) |
+| 3 | Orçamentos: solicitação (itens, localização, descrição, anexos), propostas versionadas, contrapropostas, aceitar/recusar, validade, expiração, cancelamento, histórico, comparação de propostas | ✅ regras no banco com 60+ asserções (RPCs `request_quote`, `submit_proposal`, `respond_proposal`, `set_quote_status`, `expire_quotes`); telas compilando, ⚠️ não exercitadas contra Supabase real |
+| 3 | Mensagens por negociação, notificações internas (sino no cabeçalho) | ✅ |
+| 3 | Painel do comprador: visão geral/dados/empresas, endereços, pedidos (leitura), favoritos, orçamentos, mensagens, avaliações, notificações, segurança (senha, encerrar outras sessões), preferências e solicitações LGPD | ✅ |
+| 3 | Painel do vendedor: orçamentos recebidos, clientes, equipe e convites | ✅ (convite gera link; ⚠️ envio por e-mail depende de SMTP) |
+| 3 | E-mails transacionais, telefone verificado, CEP automático | ❌ pendente |
 | 4 | Carrinho/checkout/pedidos/estoque (UI + rota de pagamento + webhook) | ❌ pendente (RPCs `cart_set_item`, `checkout_create_order`, `confirm_payment` prontas e testadas) |
 | 5 | Logística, financeiro, assinaturas, painel administrativo | ❌ pendente (tabelas/regras base prontas) |
 | 6 | INFINITEX AGRO AI, relatórios, testes E2E/responsividade | ❌ pendente (`ai_interactions` pronta) |

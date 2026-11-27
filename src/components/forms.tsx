@@ -40,7 +40,7 @@ export function FCheck({ label, name, defaultChecked }: { label: string; name: s
   return <label className="flex items-center gap-2 text-sm"><input type="checkbox" name={name} defaultChecked={defaultChecked} /> {label}</label>;
 }
 
-export function ConfirmButton({ children, message, className = 'btn-outline text-xs' }: { children: ReactNode; message: string; className?: string }) {
+export function ConfirmButton({ children, message, className = 'btn-outline text-xs', name, value }: { children: ReactNode; message: string; className?: string; name?: string; value?: string }) {
   const [, force] = useState(0);
-  return <button type="submit" className={className} onClick={(e) => { if (!confirm(message)) { e.preventDefault(); force((n) => n + 1); } }}>{children}</button>;
+  return <button type="submit" name={name} value={value} className={className} onClick={(e) => { if (!confirm(message)) { e.preventDefault(); force((n) => n + 1); } }}>{children}</button>;
 }

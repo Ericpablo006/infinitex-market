@@ -21,9 +21,9 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
   ]);
   const orgs = (members ?? []) as unknown as { role: OrgRole; organizations: { id: string; trade_name: string; status: string } }[];
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <h1 className="text-2xl font-bold md:col-span-2">Minha conta</h1>
-      {sp.senha === 'ok' && <div className="md:col-span-2"><Alert kind="success">Senha redefinida com sucesso.</Alert></div>}
+    <div className="grid gap-6 lg:grid-cols-2">
+      <h1 className="text-2xl font-bold lg:col-span-2">Minha conta</h1>
+      {sp.senha === 'ok' && <div className="lg:col-span-2"><Alert kind="success">Senha redefinida com sucesso.</Alert></div>}
       <section className="card" aria-labelledby="dados"><h2 id="dados" className="mb-1 font-semibold">Dados pessoais</h2>
         <p className="mb-3 text-sm text-marinho/60">{user.email} {user.email_confirmed_at ? '· e-mail verificado' : '· e-mail NÃO verificado'}</p>
         <PerfilForm fullName={profile?.full_name ?? ''} phone={profile?.phone ?? ''} /></section>
